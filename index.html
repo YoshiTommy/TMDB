@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中医協 医療機器・臨床検査 保険適用データベース</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* デュアルレンジスライダー用スタイル */
+        .range-slider-wrap {
+            position: relative;
+            height: 28px;
+            display: flex;
+            align-items: center;
+        }
+        .range-track {
+            position: absolute;
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 9999px;
+        }
+        .range-fill {
+            position: absolute;
+            height: 6px;
+            background: #2563eb;
+            border-radius: 9999px;
+        }
+        .range-input {
+            position: absolute;
+            width: 100%;
+            appearance: none;
+            -webkit-appearance: none;
+            background: transparent;
+            pointer-events: none;
+            margin: 0;
+        }
+        .range-input::-webkit-slider-thumb {
+            appearance: none;
+            -webkit-appearance: none;
+            pointer-events: auto;
+            width: 18px;
+            height: 18px;
+            border-radius: 9999px;
+            background: #ffffff;
+            border: 2.5px solid #2563eb;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+            cursor: pointer;
+        }
+        .range-input::-moz-range-thumb {
+            pointer-events: auto;
+            width: 18px;
+            height: 18px;
+            border-radius: 9999px;
+            background: #ffffff;
+            border: 2.5px solid #2563eb;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+            cursor: pointer;
+        }
+        .custom-scroll::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 9999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased">
+
+    <!-- ヘッダー -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">中医協 保険適用データベース</h1>
+                    <p class="text-xs text-slate-500">医療機器・臨床検査・PET・評価療養 決定案（R5.11〜R8.12 / 全32回）</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="exportCsvBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
+                    </svg>
+                    CSV出力
+                </button>
+                <div class="relative">
+                    <button id="colToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7"/>
+                        </svg>
+                        表示カラム
+                    </button>
+                    <div id="colMenu" class="hidden absolute right-0 mt-2 w-56 rounded-xl bg-white shadow-lg border border-slate-200 p-3 z-40 space-y-2 text-xs">
+                        <div class="font-semibold text-slate-600 pb-1 border-b border-slate-100">表示する列を選択</div>
+                        <div id="colCheckboxes" class="space-y-1.5 max-h-64 overflow-y-auto"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 space-y-4">
+
+        <!-- フィルターパネル -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+            <!-- 上段: 収載日レンジスライダー & キーワード検索 -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+                <div class="lg:col-span-7 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                        <span class="font-semibold text-slate-700">収載予定日の範囲（ドラッグで指定）</span>
+                        <div class="flex items-center gap-1.5">
+                            <span id="rangeLabel" class="font-semibold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full"></span>
+                            <span id="rangeCount" class="font-semibold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-full tabular-nums"></span>
+                        </div>
+                    </div>
+                    <div id="rangeHistogram" class="flex items-end gap-0.5 sm:gap-1 h-12 px-1 pt-2 border-b border-slate-100"></div>
+                    <div class="range-slider-wrap">
+                        <div class="range-track"></div>
+                        <div id="rangeFill" class="range-fill"></div>
+                        <input id="rangeMin" type="range" class="range-input" min="0" max="1" step="1" value="0">
+                        <input id="rangeMax" type="range" class="range-input" min="0" max="1" step="1" value="1">
+                    </div>
+                    <div id="rangeTicks" class="flex justify-between text-[10px] text-slate-400 px-0.5"></div>
+                </div>
+
+                <div class="lg:col-span-5 space-y-1.5">
+                    <label for="searchInput" class="block text-xs font-semibold text-slate-700">キーワード検索</label>
+                    <div class="flex gap-2">
+                        <div class="relative flex-1">
+                            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+                            </svg>
+                            <input id="searchInput" type="text" placeholder="製品名・製販業者名・使用目的・技術料..." class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500">
+                        </div>
+                        <button id="resetAllBtn" type="button" class="px-3 py-2 text-xs font-medium rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 whitespace-nowrap transition">
+                            全解除
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 下段: 複数選択チェックボックス群 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-3 border-t border-slate-100">
+                <!-- 決定区分 -->
+                <div class="rounded-xl bg-slate-50/80 border border-slate-200/70 p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-700">決定区分</span>
+                        <button type="button" data-clear="category" class="text-[11px] text-blue-600 hover:underline">解除</button>
+                    </div>
+                    <div id="filterCategory" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <!-- 算定方式（決定） -->
+                <div class="rounded-xl bg-blue-50/40 border border-blue-200/60 p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-blue-800">算定方式（決定）</span>
+                        <button type="button" data-clear="method" class="text-[11px] text-blue-600 hover:underline">解除</button>
+                    </div>
+                    <div id="filterMethod" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <!-- 加算の種類（決定） -->
+                <div class="rounded-xl bg-blue-50/40 border border-blue-200/60 p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-blue-800">加算（決定）</span>
+                        <button type="button" data-clear="bonus" class="text-[11px] text-blue-600 hover:underline">解除</button>
+                    </div>
+                    <div id="filterBonus" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <!-- 算定方式（企業希望） -->
+                <div class="rounded-xl bg-slate-50/80 border border-slate-200/70 p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-700">算定方式（希望）</span>
+                        <button type="button" data-clear="hopeMethod" class="text-[11px] text-blue-600 hover:underline">解除</button>
+                    </div>
+                    <div id="filterHopeMethod" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <!-- 加算の種類（企業希望） -->
+                <div class="rounded-xl bg-slate-50/80 border border-slate-200/70 p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-700">加算（希望）</span>
+                        <button type="button" data-clear="hopeBonus" class="text-[11px] text-blue-600 hover:underline">解除</button>
+                    </div>
+                    <div id="filterHopeBonus" class="flex flex-wrap gap-1.5"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 一覧テーブル -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-4 sm:px-5 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs text-slate-600">
+                    表示件数：<span id="resultCount" class="font-bold text-slate-900">0</span> / <span id="totalCount">0</span> 件
+                </div>
+                <div class="text-[11px] text-slate-400">行をクリックすると詳細を表示します</div>
+            </div>
+            <div class="overflow-x-auto custom-scroll">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead id="tableHead" class="bg-slate-50 text-slate-600 border-b border-slate-200"></thead>
+                    <tbody id="tableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+            </div>
+            <div id="emptyState" class="hidden py-12 text-center text-sm text-slate-400">
+                条件に一致する品目がありません。フィルターを調整してください。
+            </div>
+        </section>
+    </main>
+
+    <!-- 詳細モーダル -->
+    <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[88vh] overflow-y-auto border border-slate-200">
+            <div class="sticky top-0 bg-white border-b border-slate-100 px-5 py-4 flex items-start justify-between gap-3">
+                <div>
+                    <div id="modalBadges" class="flex flex-wrap gap-1.5 mb-1.5"></div>
+                    <h2 id="modalTitle" class="text-base font-bold text-slate-900"></h2>
+                    <p id="modalCompany" class="text-xs text-slate-500 mt-0.5"></p>
+                </div>
+                <button id="closeModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div id="modalBody" class="p-5 space-y-4 text-xs"></div>
+        </div>
+    </div>
+
+    <script>
+        // 決定案マスタ（全32回・厚労省原本URL）
+        const DECISIONS = {
+            "DEC-R8-1209": { title: "中医協総-1 (R8.12.9)", url: "https://www.mhlw.go.jp/content/10808000/001777778.pdf" },
+            "DEC-R8-1111": { title: "中医協総-1 (R8.11.11)", url: "https://www.mhlw.go.jp/content/10808000/001768260.pdf" },
+            "DEC-R8-1028": { title: "中医協総-2 (R8.10.28)", url: "https://www.mhlw.go.jp/content/10808000/001763435.pdf" },
+            "DEC-R8-0916": { title: "中医協総-1-1 (R8.9.16)", url: "https://www.mhlw.go.jp/content/10808000/001750139.pdf" },
+            "DEC-R8-0805": { title: "中医協総-1 (R8.8.5)", url: "https://www.mhlw.go.jp/content/10808000/001733491.pdf" },
+            "DEC-R8-0722": { title: "中医協総-1 (R8.7.22)", url: "https://www.mhlw.go.jp/content/10808000/001726218.pdf" },
+            "DEC-R8-0624": { title: "中医協総-3 (R8.6.24)", url: "https://www.mhlw.go.jp/content/10808000/001714861.pdf" },
+            "DEC-R8-0513": { title: "中医協総-3-1 (R8.5.13)", url: "https://www.mhlw.go.jp/content/10808000/001699500.pdf" },
+            "DEC-R8-0123": { title: "中医協総-1 (R8.1.23)", url: "https://www.mhlw.go.jp/content/10808000/001639438.pdf" },
+            "DEC-R7-1217": { title: "中医協総-1 (R7.12.17)", url: "https://www.mhlw.go.jp/content/10808000/001613517.pdf" },
+            "DEC-R7-1112": { title: "中医協総-1 (R7.11.12)", url: "https://www.mhlw.go.jp/content/10808000/001594225.pdf" },
+            "DEC-R7-1015": { title: "中医協総-3 (R7.10.15)", url: "https://www.mhlw.go.jp/content/10808000/001578892.pdf" },
+            "DEC-R7-0917": { title: "中医協総-3 (R7.9.17)", url: "https://www.mhlw.go.jp/content/10808000/001563492.pdf" },
+            "DEC-R7-0806": { title: "中医協総-3 (R7.8.6)", url: "https://www.mhlw.go.jp/content/10808000/001533229.pdf" },
+            "DEC-R7-0716": { title: "中医協総-1 (R7.7.16)", url: "https://www.mhlw.go.jp/content/10808000/001517949.pdf" },
+            "DEC-R7-0618": { title: "中医協総-4 (R7.6.18)", url: "https://www.mhlw.go.jp/content/10808000/001505612.pdf" },
+            "DEC-R7-0514": { title: "中医協総-2 (R7.5.14)", url: "https://www.mhlw.go.jp/content/10808000/001487118.pdf" },
+            "DEC-R7-0409": { title: "中医協総-2 (R7.4.9)", url: "https://www.mhlw.go.jp/content/10808000/001473974.pdf" },
+            "DEC-R7-0312": { title: "中医協総-1 (R7.3.12)", url: "https://www.mhlw.go.jp/content/10808000/001440797.pdf" },
+            "DEC-R7-0219": { title: "中医協総-1 (R7.2.19)", url: "https://www.mhlw.go.jp/content/10808000/001414111.pdf" },
+            "DEC-R7-0115": { title: "中医協総-1 (R7.1.15)", url: "https://www.mhlw.go.jp/content/10808000/001374466.pdf" },
+            "DEC-R6-1211": { title: "中医協総-1 (R6.12.11)", url: "https://www.mhlw.go.jp/content/10808000/001350115.pdf" },
+            "DEC-R6-1113": { title: "中医協総-5 (R6.11.13)", url: "https://www.mhlw.go.jp/content/10808000/001330907.pdf" },
+            "DEC-R6-1009": { title: "中医協総-2 (R6.10.9)", url: "https://www.mhlw.go.jp/content/10808000/001314630.pdf" },
+            "DEC-R6-0911": { title: "中医協総-2 (R6.9.11)", url: "https://www.mhlw.go.jp/content/10808000/001302581.pdf" },
+            "DEC-R6-0807": { title: "中医協総-1 (R6.8.7)", url: "https://www.mhlw.go.jp/content/10808000/001284981.pdf" },
+            "DEC-R6-0717": { title: "中医協総-2 (R6.7.17)", url: "https://www.mhlw.go.jp/content/10808000/001276022.pdf" },
+            "DEC-R6-0424": { title: "中医協総-1 (R6.4.24)", url: "https://www.mhlw.go.jp/content/12404000/001248845.pdf" },
+            "DEC-R6-0126": { title: "中医協総-4-1 (R6.1.26)", url: "https://www.mhlw.go.jp/content/12404000/001197879.pdf" },
+            "DEC-R6-0126-2": { title: "中医協総-4-2 (R6.1.26)", url: "https://www.mhlw.go.jp/content/12404000/001197880.pdf" },
+            "DEC-R5-1222": { title: "中医協総-1 (R5.12.22)", url: "https://www.mhlw.go.jp/content/12404000/001181917.pdf" },
+            "DEC-R5-1122": { title: "中医協総-4-1 (R5.11.22)", url: "https://www.mhlw.go.jp/content/12404000/001169813.pdf" },
+        };
+
+        // 抽出済み全品目データ（規格/製品名ごとに分割）
+        const RECORDS = [
+            // R8.12.9 (DEC-R8-1209)
+            { id: "R8-1209-01", decisionId: "DEC-R8-1209", pages: "P.3-6", listingDate: "令和9年3月1日", listingKey: "2027-03", category: "C1(新機能)", name: "エピシル口腔用液", company: "ソレイジア・ファーマ株式会社", price: "1mL当たり 766円", method: "類似機能区分比較方式", bonus: "なし", hasBonus: false, hopePrice: "1mL当たり 766円", hopeTech: "別表V 033 口腔粘膜保護材", patients: 185742, marketDecided: 12.7, marketHope: 12.7, hta: "非該当（50億円未満）", purpose: "化学療法や放射線療法に伴う口内炎で生じる口腔内疼痛の管理及び緩和。", techFee: "J098 口腔、咽頭処置 16点", notes: "平成30年歯科適用済み。医科・調剤へ追加。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-1209-02a", decisionId: "DEC-R8-1209", pages: "P.7-10", listingDate: "令和9年3月1日", listingKey: "2027-03", category: "C1(新機能)", name: "気管支用止血バルーン（カフ付き）", company: "富士システムズ株式会社", price: "14,000円", method: "類似機能区分比較方式", bonus: "改良加算 10%", hasBonus: true, hopePrice: "25,500円", hopeTech: "原価計算方式希望", patients: 4530, marketDecided: 0.044, marketHope: 0.081, hta: "非該当（50億円未満）", purpose: "クライオ生検において止血を目的としたバルーン閉塞法に使用。", techFee: "D415-5 経気管支凍結生検法 5,500点", notes: "販売名: 気管支用止血バルーン。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-1209-02b", decisionId: "DEC-R8-1209", pages: "P.7-10", listingDate: "令和9年3月1日", listingKey: "2027-03", category: "C1(新機能)", name: "気管支用止血バルーン（カフ無し）", company: "富士システムズ株式会社", price: "14,000円", method: "類似機能区分比較方式", bonus: "改良加算 10%", hasBonus: true, hopePrice: "24,200円", hopeTech: "原価計算方式希望", patients: 4530, marketDecided: 0.40, marketHope: 0.69, hta: "非該当（50億円未満）", purpose: "クライオ生検において止血を目的としたバルーン閉塞法に使用。", techFee: "D415-5 経気管支凍結生検法 5,500点", notes: "販売名: 気管支用止血バルーン。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-1209-03", decisionId: "DEC-R8-1209", pages: "P.11-15", listingDate: "令和9年3月1日", listingKey: "2027-03", category: "C2(新機能・新技術)", name: "OncoGuide PlasmaSeq オンコパネル システム", company: "シスメックス株式会社", price: "新規技術料評価（計10,000点）", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "新規技術料評価（計12,500点）", hopeTech: "D006-22 7,500点 + D004-2 ロ 5,000点希望", patients: 6286, marketDecided: 3.0, marketHope: 5.3, hta: "対象外", purpose: "血漿DNA中のRAS/BRAF遺伝子変異の検出（大腸癌）。", techFee: "D006-22(7,500点) + D006-27 6(2,500点)", notes: "組織検査困難な場合に限る。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-1209-04a", decisionId: "DEC-R8-1209", pages: "P.16-20", listingDate: "令和9年3月1日", listingKey: "2027-03", category: "C2(新機能・新技術)", name: "オプチューンパクス（小型）", company: "ノボキュア株式会社", price: "49,000円", method: "類似機能区分比較方式", bonus: "市場性加算(I) 10%", hasBonus: true, hopePrice: "53,700円", hopeTech: "市場性加算(I) 10% / 外国比0.80", patients: 3048, marketDecided: 79.0, marketHope: 87.0, hta: "非該当（有用性系加算未算定）", purpose: "切除不能な局所進行膵癌向け腫瘍治療電場（TTフィールド）。", techFee: "C118 在宅腫瘍治療電場療法指導管理料 2,800点", notes: "1月60枚限度。市場規模は小型・大型合算。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-1209-04b", decisionId: "DEC-R8-1209", pages: "P.16-20", listingDate: "令和9年3月1日", listingKey: "2027-03", category: "C2(新機能・新技術)", name: "オプチューンパクス（大型）", company: "ノボキュア株式会社", price: "64,500円", method: "類似機能区分比較方式", bonus: "市場性加算(I) 10%", hasBonus: true, hopePrice: "70,600円", hopeTech: "市場性加算(I) 10% / 外国比0.80", patients: 3048, marketDecided: 79.0, marketHope: 87.0, hta: "非該当（有用性系加算未算定）", purpose: "切除不能な局所進行膵癌向け腫瘍治療電場（TTフィールド）。", techFee: "C118 在宅腫瘍治療電場療法指導管理料 2,800点", notes: "1月60枚限度。市場規模は小型・大型合算。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-1209-05", decisionId: "DEC-R8-1209", pages: "P.21-23", listingDate: "令和9年1月1日", listingKey: "2027-01", category: "E3(新項目)", name: "ヒストラ 1p and 19q FISH プローブセット", company: "株式会社 常光", price: "6,520点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "9,625点", hopeTech: "N005-2(6,520点)+D006-11(3,105点)希望", patients: 1151, marketDecided: 0.75, marketHope: 1.11, hta: "対象外", purpose: "がん組織中の1p/19q共欠失の検出（グリオーマ分類補助）。", techFee: "N005-2 ALK融合遺伝子標本作製 6,520点", notes: "原則患者1人につき1回限り。", isTimeLimited: false, isChallenge: false },
+
+            // R8.11.11 (DEC-R8-1111)
+            { id: "R8-1111-01", decisionId: "DEC-R8-1111", pages: "P.2-6", listingDate: "令和8年12月1日", listingKey: "2026-12", category: "C1(新機能)", name: "ヴァーテ", company: "株式会社メニコン", price: "1g当たり 14,600円", method: "類似機能区分比較方式", bonus: "なし", hasBonus: false, hopePrice: "25,600円/g", hopeTech: "画期性加算50%希望 (A=50%, α=0.750)", patients: 759597, marketDecided: 132.0, marketHope: 231.4, hta: "非該当（100億円以上だが加算なし）", purpose: "自家骨と混合して骨欠損部に埋植する骨再生補助材。", techFee: "K043等 多数の整形外科手術", notes: "1人当たり平均使用本数2.38本。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-1111-02", decisionId: "DEC-R8-1111", pages: "P.7-11", listingDate: "令和8年12月1日", listingKey: "2026-12", category: "C2(新機能・新技術)", name: "エドワーズ サピエン3（Ultra RESILIA）", company: "エドワーズライフサイエンス合同会社", price: "4,730,000円（R10.5迄 4,940,000円）", method: "類似機能区分比較方式", bonus: "期限付改良加算上乗せ", hasBonus: true, hopePrice: "4,730,000円（R10.5迄 4,940,000円）", hopeTech: "希望準用: K555 85,500点+加算42,750点 / 外国比0.88・0.92", patients: 341694, marketDecided: 752.0, marketHope: 752.0, hta: "現在評価中", purpose: "僧帽弁用生体弁機能不全に対する経カテーテル弁置換。", techFee: "K555-2 2 経皮的大動脈弁置換術 39,060点", notes: "令和10年5月31日まで期限付改良加算価格。", isTimeLimited: true, isChallenge: false },
+            { id: "R8-1111-03", decisionId: "DEC-R8-1111", pages: "P.12-15", listingDate: "令和8年12月1日", listingKey: "2026-12", category: "C2(新機能・新技術)", name: "ベレッツァ チタン", company: "株式会社ニッシン", price: "4,035円", method: "原価計算方式", bonus: "なし", hasBonus: false, hopePrice: "4,868円", hopeTech: "原価計算方式 / M010-2 チタン冠 1,200点希望", patients: 4460000, marketDecided: 2.83, marketHope: 3.41, hta: "非該当（50億円未満）", purpose: "歯科CAD/CAM冠用純チタン2種ブロック（大臼歯）。", techFee: "M010-2 チタン冠 1,200点", notes: "海外販売実績なし。", isTimeLimited: false, isChallenge: false },
+
+            // R8.10.28 (DEC-R8-1028)
+            { id: "R8-1028-01", decisionId: "DEC-R8-1028", pages: "P.2-6", listingDate: "令和8年12月1日", listingKey: "2026-12", category: "C2(新機能・新技術)", name: "PleurX ドレナージカテーテル", company: "日本ベクトン・ディッキンソン株式会社", price: "53,600円", method: "原価計算方式", bonus: "なし", hasBonus: false, hopePrice: "73,560円", hopeTech: "有用性加算10%（2p）希望 / 外国比0.676", patients: 23774, marketDecided: 2.55, marketHope: 3.50, hta: "非該当（50億円未満）", purpose: "治療抵抗性の胸水・腹水を長期反復ドレナージ。", techFee: "K496-5 5,400点 / J002 25点", notes: "吸引システム（C1）とセット。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-1028-02", decisionId: "DEC-R8-1028", pages: "P.2-6", listingDate: "令和8年12月1日", listingKey: "2026-12", category: "C1(新機能)", name: "PleurX 吸引システム", company: "日本ベクトン・ディッキンソン株式会社", price: "5,040円", method: "原価計算方式", bonus: "なし", hasBonus: false, hopePrice: "6,850円", hopeTech: "原価計算方式 / 外国比0.609", patients: 23774, marketDecided: 4.05, marketHope: 5.51, hta: "非該当（50億円未満）", purpose: "PleurXカテーテルと併用する在宅吸引ボトル。", techFee: "J002 ドレーン法 25点", notes: "別表I・VIIIに追加。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-1028-03", decisionId: "DEC-R8-1028", pages: "P.7-9", listingDate: "令和8年11月1日", listingKey: "2026-11", category: "E3(新項目)", name: "ベンタナ OptiView FOLR1(FOLR1-2.1)", company: "ロシュ・ダイアグノスティックス株式会社", price: "2,700点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "2,700点", hopeTech: "N002 6 ALK融合タンパク準用", patients: 6577, marketDecided: 1.78, marketHope: 1.78, hta: "対象外", purpose: "卵巣癌組織中のFOLR1タンパク測定（CDx）。", techFee: "N002 6 2,700点", notes: "決定・希望同額。", isTimeLimited: false, isChallenge: false },
+
+            // R8.9.16 (DEC-R8-0916)
+            { id: "R8-0916-01", decisionId: "DEC-R8-0916", pages: "P.3-6", listingDate: "令和8年12月1日", listingKey: "2026-12", category: "C1(新機能)", name: "シーエスバリア", company: "生化学工業株式会社", price: "1g当たり 34,100円", method: "類似機能区分比較方式", bonus: "なし", hasBonus: false, hopePrice: "1g当たり 37,500円", hopeTech: "改良加算10%（2p）希望", patients: 559000, marketDecided: 15.24, marketHope: 16.76, hta: "非該当（50億円未満）", purpose: "腹部・骨盤腔手術における術後癒着防止材（粉末型）。", techFee: "―", notes: "粉末型は2g限度。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0916-02", decisionId: "DEC-R8-0916", pages: "P.7-11", listingDate: "令和8年12月1日", listingKey: "2026-12", category: "C1(新機能)", name: "滅菌済み頭蓋内電極（細径深部電極）", company: "日本光電工業株式会社", price: "107,000円", method: "原価計算方式", bonus: "なし", hasBonus: false, hopePrice: "164,300円", hopeTech: "改良加算10%（2p）希望 / 外国比1.14", patients: 240104, marketDecided: 1.64, marketHope: 2.51, hta: "非該当（50億円未満）", purpose: "定位的頭蓋内脳波（SEEG）用細径深部電極。", techFee: "K181-6 96,850点等", notes: "原則10本限度。外国比0.74。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0916-03", decisionId: "DEC-R8-0916", pages: "P.7-11", listingDate: "令和8年12月1日", listingKey: "2026-12", category: "C1(新機能)", name: "滅菌済み頭蓋内電極（アンカーボルト）", company: "日本光電工業株式会社", price: "25,400円", method: "原価計算方式", bonus: "なし", hasBonus: false, hopePrice: "37,000円", hopeTech: "改良加算5%（1p）希望 / 外国比1.21", patients: 240104, marketDecided: 0.39, marketHope: 0.57, hta: "非該当（50億円未満）", purpose: "細径深部電極のガイド・固定具。", techFee: "K181-6 96,850点等", notes: "外国比0.61。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0916-04", decisionId: "DEC-R8-0916", pages: "P.12-15", listingDate: "令和8年12月1日", listingKey: "2026-12", category: "C2(新機能・新技術)", name: "PTeye システム", company: "日本メドトロニック株式会社", price: "新規技術料評価（K930 2: 3,130点）", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "130,000円", hopeTech: "原価計算方式・有用性加算10%（係数0.2）・外国比1.25 / K930 2 3,130点希望", patients: 32118, marketDecided: 0, marketHope: 6.67, hta: "対象外", purpose: "近赤外自家蛍光による副甲状腺の識別支援装置。", techFee: "K930 2 甲状腺又は副甲状腺の手術 3,130点", notes: "企業は材料価格13万円を希望したが新規技術料評価に。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0916-05", decisionId: "DEC-R8-0916", pages: "P.16-19", listingDate: "令和8年12月1日", listingKey: "2026-12", category: "C2(新機能・新技術)", name: "セルーション セルセラピーキット SUI", company: "ADRセラピューティクス株式会社", price: "860,000円", method: "原価計算方式", bonus: "なし", hasBonus: false, hopePrice: "1,648,283円", hopeTech: "原価計算方式 / K531 2 64,300点希望", patients: 2118, marketDecided: 2.97, marketHope: 3.75, hta: "非該当（50億円未満）", purpose: "前立腺術後の腹圧性尿失禁に対する脂肪組織分離キット。", techFee: "K019-2 自家脂肪注入 1イ 22,900点", notes: "海外販売実績なし。患者1人1個限度。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0916-06", decisionId: "DEC-R8-0916", pages: "P.20-22", listingDate: "令和8年10月1日", listingKey: "2026-10", category: "E3(新項目)", name: "MEBGEN 抗酸菌核酸同定キット", company: "株式会社医学生物学研究所", price: "963点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "963点", hopeTech: "D023 25 ロ 準用", patients: 543981, marketDecided: 11.6, marketHope: 11.6, hta: "対象外", purpose: "喀痰又は培養菌中の抗酸菌DNA（28菌種）同時検出。", techFee: "D023 25 ロ 963点", notes: "一連の治療1回限り。施設基準あり。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0916-07", decisionId: "DEC-R8-0916", pages: "P.23-26", listingDate: "令和8年10月1日", listingKey: "2026-10", category: "E3(新項目)", name: "CXCL10 ELISA「コスミック」", company: "株式会社コスミックコーポレーション", price: "1,923点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "1,923点", hopeTech: "D004 14(641点) + 15(1,282点) 合算希望", patients: 3000, marketDecided: 0.36, marketHope: 0.36, hta: "対象外", purpose: "髄液中CXCL10測定（HAMの疾患活動性分類補助）。", techFee: "D004 14+15 合算1,923点", notes: "原則1年に1回限り。", isTimeLimited: false, isChallenge: false },
+
+            // R8.8.5 (DEC-R8-0805)
+            { id: "R8-0805-01", decisionId: "DEC-R8-0805", pages: "P.2-5", listingDate: "令和8年9月1日", listingKey: "2026-09", category: "C1(新機能)", name: "BD アビテン フロアブル", company: "株式会社メディコン", price: "48,700円", method: "原価計算方式", bonus: "なし", hasBonus: false, hopePrice: "62,200円", hopeTech: "改良加算10%（係数0.2）希望 / 外国比1.04", patients: 66765, marketDecided: 6.5, marketHope: 7.3, hta: "非該当（50億円未満）", purpose: "トロンビン非含有フロアブル型吸収性局所止血材。", techFee: "―", notes: "外国比0.81。開示度50%未満で係数0.2。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0805-02a", decisionId: "DEC-R8-0805", pages: "P.6-9", listingDate: "令和8年9月1日", listingKey: "2026-09", category: "C1(新機能)", name: "サージセル・アブソーバブル・ヘモスタットMD（標準型）", company: "ジョンソン・エンド・ジョンソン株式会社", price: "1g当たり 12,600円", method: "類似機能区分比較方式", bonus: "なし", hasBonus: false, hopePrice: "1g当たり 12,600円", hopeTech: "別表II 151 / 別表V 035 準用 / 外国比0.90", patients: 10000, marketDecided: 0.68, marketHope: 0.68, hta: "非該当（50億円未満）", purpose: "オスラー病等の高頻度鼻出血の在宅止血。", techFee: "―", notes: "別表I・VIIIに追加。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0805-02b", decisionId: "DEC-R8-0805", pages: "P.6-9", listingDate: "令和8年9月1日", listingKey: "2026-09", category: "C1(新機能)", name: "サージセル・アブソーバブル・ヘモスタットMD（織布型）", company: "ジョンソン・エンド・ジョンソン株式会社", price: "1cm2当たり 48円", method: "類似機能区分比較方式", bonus: "なし", hasBonus: false, hopePrice: "1cm2当たり 48円", hopeTech: "別表II 151 / 別表V 035 準用 / 外国比0.61", patients: 10000, marketDecided: 0.67, marketHope: 0.67, hta: "非該当（50億円未満）", purpose: "オスラー病等の高頻度鼻出血の在宅止血。", techFee: "―", notes: "別表I・VIIIに追加。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0805-03a", decisionId: "DEC-R8-0805", pages: "P.10-13", listingDate: "令和8年9月1日", listingKey: "2026-09", category: "C1(新機能)", name: "アントラー胆管ステント（カバーあり）", company: "SBカワスミ株式会社", price: "345,000円", method: "原価計算方式", bonus: "なし", hasBonus: false, hopePrice: "455,000円", hopeTech: "原価計算方式希望", patients: 2743, marketDecided: 1.73, marketHope: 2.27, hta: "非該当（50億円未満）", purpose: "悪性肝門部胆管閉塞に対するY字型ステント。", techFee: "K688 内視鏡的胆道ステント留置術 11,540点", notes: "海外販売実績なし。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0805-03b", decisionId: "DEC-R8-0805", pages: "P.10-13", listingDate: "令和8年9月1日", listingKey: "2026-09", category: "C1(新機能)", name: "アントラー胆管ステント（カバーなし）", company: "SBカワスミ株式会社", price: "340,000円", method: "原価計算方式", bonus: "なし", hasBonus: false, hopePrice: "451,000円", hopeTech: "原価計算方式希望", patients: 2743, marketDecided: 1.70, marketHope: 2.25, hta: "非該当（50億円未満）", purpose: "悪性肝門部胆管閉塞に対するY字型ステント。", techFee: "K688 内視鏡的胆道ステント留置術 11,540点", notes: "海外販売実績なし。", isTimeLimited: false, isChallenge: false },
+
+            // R8.7.22 (DEC-R8-0722)
+            { id: "R8-0722-01", decisionId: "DEC-R8-0722", pages: "P.2-5", listingDate: "令和8年9月1日", listingKey: "2026-09", category: "C1(新機能)", name: "エドワーズ サピエン3（エドワーズ サピエン3 Ultra RESILIA システム）", company: "エドワーズライフサイエンス合同会社", price: "4,730,000円（R10.5迄 4,940,000円）", method: "類似機能区分比較方式", bonus: "有用性加算 5%（積=1p）", hasBonus: true, hopePrice: "4,730,000円（R10.5迄 4,950,000円）", hopeTech: "改良加算(へ) 5%希望", patients: 243434, marketDecided: 806.0, marketHope: 808.0, hta: "該当（H1区分）", purpose: "TAVI人工生体弁（RESILIA処理による有用性再評価）。", techFee: "K555-2 39,060点 / 61,530点", notes: "チャレンジ申請（R5.3収載→R8.6専門組織認定）。", isTimeLimited: true, isChallenge: true },
+            { id: "R8-0722-02a", decisionId: "DEC-R8-0722", pages: "P.6-14", listingDate: "令和8年9月1日", listingKey: "2026-09", category: "C1(新機能)", name: "Cobalt XT VR MRI", company: "日本メドトロニック株式会社", price: "2,720,000円", method: "類似機能区分比較方式", bonus: "有用性加算 5%", hasBonus: true, hopePrice: "2,860,000円", hopeTech: "有用性加算10%希望（2p） / 外国比0.49", patients: 578, marketDecided: 8.3, marketHope: 8.7, hta: "非該当", purpose: "MRI条件付き植込み型除細動器（iATP機能）。", techFee: "K599 / K599-2", notes: "チャレンジ申請により有用性加算5%認定。", isTimeLimited: false, isChallenge: true },
+            { id: "R8-0722-02b", decisionId: "DEC-R8-0722", pages: "P.6-14", listingDate: "令和8年9月1日", listingKey: "2026-09", category: "C1(新機能)", name: "Cobalt XT DR MRI", company: "日本メドトロニック株式会社", price: "2,800,000円", method: "類似機能区分比較方式", bonus: "有用性加算 5%", hasBonus: true, hopePrice: "2,940,000円", hopeTech: "有用性加算10%希望（2p） / 外国比0.48", patients: 6258, marketDecided: 81.8, marketHope: 85.9, hta: "該当（H2区分）", purpose: "MRI条件付き植込み型除細動器（iATP機能）。", techFee: "K599 / K599-2", notes: "チャレンジ申請により有用性加算5%認定。", isTimeLimited: false, isChallenge: true },
+            { id: "R8-0722-02c", decisionId: "DEC-R8-0722", pages: "P.6-14", listingDate: "令和8年9月1日", listingKey: "2026-09", category: "C1(新機能)", name: "Cobalt XT HF CRT-D MRI", company: "日本メドトロニック株式会社", price: "4,550,000円", method: "類似機能区分比較方式", bonus: "有用性加算 5%", hasBonus: true, hopePrice: "4,810,000円", hopeTech: "有用性加算10%希望（2p） / 外国比0.72", patients: 323, marketDecided: 9.05, marketHope: 9.6, hta: "非該当", purpose: "MRI条件付き両室ペーシング機能付き植込型除細動器。", techFee: "K599-3 / K599-4", notes: "チャレンジ申請により有用性加算5%認定。", isTimeLimited: false, isChallenge: true },
+            { id: "R8-0722-02d", decisionId: "DEC-R8-0722", pages: "P.6-14", listingDate: "令和8年9月1日", listingKey: "2026-09", category: "C1(新機能)", name: "Cobalt XT HF Quad CRT-D MRI", company: "日本メドトロニック株式会社", price: "4,960,000円", method: "類似機能区分比較方式", bonus: "有用性加算 5%", hasBonus: true, hopePrice: "5,170,000円", hopeTech: "有用性加算10%希望（2p） / 外国比0.77", patients: 3561, marketDecided: 92.2, marketHope: 96.1, hta: "該当（H2区分）", purpose: "MRI条件付き両室ペーシング機能付き植込型除細動器（4極用）。", techFee: "K599-3 / K599-4", notes: "チャレンジ申請により有用性加算5%認定。", isTimeLimited: false, isChallenge: true },
+            { id: "R8-0722-03", decisionId: "DEC-R8-0722", pages: "P.15-18", listingDate: "令和8年9月1日", listingKey: "2026-09", category: "C1(新機能)", name: "オスピカ TMA", company: "平和物産株式会社", price: "79,600円", method: "原価計算方式", bonus: "なし", hasBonus: false, hopePrice: "83,400円", hopeTech: "114 体外式ペースメーカー用カテーテル電極準用希望 / 外国比1.01", patients: 50765, marketDecided: 19.1, marketHope: 20.0, hta: "非該当（50億円未満）", purpose: "開胸手術時の除細動機能付き一時的心臓ペーシングワイヤー。", techFee: "J047-2 3,500点 / K596 3,770点", notes: "1手術2個限度。外国比0.96。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0722-04", decisionId: "DEC-R8-0722", pages: "P.19-22", listingDate: "令和8年9月1日", listingKey: "2026-09", category: "C1(新機能)", name: "デュアルビュー", company: "テルモ株式会社", price: "132,000円", method: "類似機能区分比較方式", bonus: "なし", hasBonus: false, hopePrice: "132,000円", hopeTech: "149 血管内光断層撮影用カテーテル準用", patients: 31000, marketDecided: 15.9, marketHope: 15.9, hta: "非該当（50億円未満）", purpose: "OCT画像とIVUS画像を同時取得する冠動脈イメージングカテーテル。", techFee: "D206 心臓カテーテル法 注3 400点加算", notes: "決定・希望同額。", isTimeLimited: false, isChallenge: false },
+
+            // R8.6.24 (DEC-R8-0624)
+            { id: "R8-0624-01", decisionId: "DEC-R8-0624", pages: "P.2-5", listingDate: "令和8年9月1日", listingKey: "2026-09", category: "C1(新機能)", name: "ＥＬＬＡ－ＢＤステントＰＸ", company: "株式会社パイオラックスメディカルデバイス", price: "261,000円", method: "原価計算方式", bonus: "なし", hasBonus: false, hopePrice: "383,000円", hopeTech: "有用性加算15%（3p）希望 / 外国比1.4", patients: 1786, marketDecided: 1.55, marketHope: 2.28, hta: "非該当（50億円未満）", purpose: "難治性良性食道狭窄用の吸収性ステント。", techFee: "K522-2 食道ステント留置術 6,300点", notes: "外国比0.95。1手術1個・原則2個まで。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0624-02", decisionId: "DEC-R8-0624", pages: "P.6-9", listingDate: "令和8年7月1日", listingKey: "2026-07", category: "E3(新項目)", name: "PrismGuide APOE 遺伝型判定キット", company: "シスメックス株式会社", price: "2,274点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "4,200点", hopeTech: "D006-17（改定前2,100点×2回分）希望", patients: 28800, marketDecided: 5.3, marketHope: 9.8, hta: "対象外", purpose: "アルツハイマー病抗Aβ抗体薬のARIAリスク判定。", techFee: "D006-17 NUDT15遺伝子多型 2,274点", notes: "患者1人につき1回限り。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0624-03", decisionId: "DEC-R8-0624", pages: "P.10-12", listingDate: "令和8年7月1日", listingKey: "2026-07", category: "E3(新項目)", name: "ベンタナ CINtec PLUS Cytology Dual Stain", company: "ロシュ・ダイアグノスティックス株式会社", price: "1,067点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "1,440点", hopeTech: "N002 8 p16タンパク(720点)×2回分希望", patients: 101593, marketDecided: 5.4, marketHope: 10.61, hta: "対象外", purpose: "細胞中p16/Ki-67タンパク二重免疫染色。", techFee: "N002 8(720点) + D023 10(347点)", notes: "産婦人科施設基準あり。", isTimeLimited: false, isChallenge: false },
+
+            // R8.5.13 (DEC-R8-0513)
+            { id: "R8-0513-01", decisionId: "DEC-R8-0513", pages: "P.4-7", listingDate: "令和8年6月1日", listingKey: "2026-06", category: "C1(新機能)", name: "シルクエラスチン創傷用シート", company: "三洋化成工業株式会社", price: "1,460円/cm2", method: "原価計算方式", bonus: "なし", hasBonus: false, hopePrice: "1,760円/cm2", hopeTech: "原価計算方式", patients: 67142, marketDecided: 12.8, marketHope: 15.5, hta: "非該当（50億円未満）", purpose: "全層・部分層創傷および難治性創傷の治癒促進。", techFee: "J000 / J001 / K002 / K013", notes: "一連の治療計画につき原則合計98cm2限度。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0513-02", decisionId: "DEC-R8-0513", pages: "P.8-11", listingDate: "令和8年6月1日", listingKey: "2026-06", category: "C1(新機能)", name: "コクレアインプラント Ｎｅｘａ", company: "株式会社日本コクレア", price: "1,690,000円", method: "類似機能区分比較方式", bonus: "改良加算 5%（1p）", hasBonus: true, hopePrice: "1,730,000円", hopeTech: "改良加算10%（2p）希望 / 外国比0.72", patients: 1771, marketDecided: 24.3, marketHope: 24.9, hta: "非該当（50億円未満）", purpose: "両側性高度難聴の人工内耳インプラント（長時間稼働）。", techFee: "K328 人工内耳植込術 40,810点", notes: "外国平均価格比 0.70。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0513-03", decisionId: "DEC-R8-0513", pages: "P.12-17", listingDate: "令和8年6月1日", listingKey: "2026-06", category: "C2(新機能・新技術)", name: "ゴア VIATORR TIPS ステントグラフト", company: "日本ゴア合同会社", price: "792,000円", method: "原価計算方式", bonus: "有用性加算10%（係数0.2）", hasBonus: true, hopePrice: "1,140,000円", hopeTech: "原価計算方式・有用性加算20%（4p）希望 / 外国比1.32", patients: 4028, marketDecided: 14.0, marketHope: 20.2, hta: "非該当（50億円未満）", purpose: "門脈大循環シャント用ステントグラフト（セットはC1）。", techFee: "K561 2 ハ 49,440点", notes: "外国比0.91。開示度50%未満で加算係数0.2。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0513-04", decisionId: "DEC-R8-0513", pages: "P.12-17", listingDate: "令和8年6月1日", listingKey: "2026-06", category: "C1(新機能)", name: "ゴア TIPS セット", company: "日本ゴア合同会社", price: "102,000円", method: "原価計算方式", bonus: "なし", hasBonus: false, hopePrice: "107,000円", hopeTech: "原価計算方式 / 外国比1.25", patients: 4028, marketDecided: 1.6, marketHope: 1.7, hta: "非該当（50億円未満）", purpose: "TIPS短絡路作成用アクセスセット。", techFee: "K561 2 ハ 49,440点", notes: "外国比1.19。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0513-05", decisionId: "DEC-R8-0513", pages: "P.18-22", listingDate: "令和8年6月1日", listingKey: "2026-06", category: "C2(新機能・新技術)", name: "サスメド 不眠障害用アプリ Medcle", company: "サスメド株式会社", price: "24,100円", method: "原価計算方式", bonus: "有用性加算 5%（係数1.0）", hasBonus: true, hopePrice: "49,458円", hopeTech: "原価計算方式・有用性加算15%（係数1.0）希望", patients: 2130330, marketDecided: 5.0, marketHope: 36.2, hta: "非該当（50億円未満）", purpose: "不眠障害治療用プログラム医療機器（SaMD）。", techFee: "B005-14 90点 + 導入期加算50点", notes: "加算係数1.0。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0513-06", decisionId: "DEC-R8-0513", pages: "P.23-28", listingDate: "令和8年6月1日", listingKey: "2026-06", category: "C2(新機能・新技術)", name: "ENDEAVORRIDE（エンデバーライド）", company: "塩野義製薬株式会社", price: "14,500円", method: "原価計算方式", bonus: "有用性加算 5%（係数1.0）", hasBonus: true, hopePrice: "29,914円", hopeTech: "原価計算方式・有用性加算5%希望", patients: 303969, marketDecided: 10.6, marketHope: 24.6, hta: "非該当（50億円未満）", purpose: "小児ADHD治療補助用プログラム医療機器（SaMD）。", techFee: "B005-14 90点 + 導入期加算50点", notes: "医療技術評価分科会審議案件。加算係数1.0。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0513-07", decisionId: "DEC-R8-0513", pages: "P.29-33", listingDate: "令和8年6月1日", listingKey: "2026-06", category: "C2(新機能・新技術)", name: "ＫＺＲ－ＣＡＤ ファイバーブロック シンボー", company: "YAMAKIN株式会社", price: "11,700円", method: "類似機能区分比較方式", bonus: "改良加算 10%", hasBonus: true, hopePrice: "18,200円", hopeTech: "改良加算10%希望 / M015-2 3歯分 3,600点等", patients: 1282808, marketDecided: 3.6, marketHope: 5.98, hta: "非該当（50億円未満）", purpose: "歯科CAD/CAMブリッジ用グラスファイバー補強レジンブロック。", techFee: "M017-2 高強度硬質レジンブリッジ 3,000点", notes: "海外販売実績なし。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0513-08", decisionId: "DEC-R8-0513", pages: "P.34-36", listingDate: "令和8年6月1日", listingKey: "2026-06", category: "E3(新項目)", name: "コバスＢＫＶ", company: "ロシュ・ダイアグノスティックス株式会社", price: "450点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "450点", hopeTech: "D023 17 サイトメガロウイルス核酸定量準用", patients: 9942, marketDecided: 1.57, marketHope: 1.57, hta: "対象外", purpose: "血漿又は尿中のBKウイルス（BKV）DNA定量。", techFee: "D023 17 450点", notes: "決定・希望同額。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0513-09", decisionId: "DEC-R8-0513", pages: "P.37-38", listingDate: "令和8年6月1日", listingKey: "2026-06", category: "評価療養", name: "リフトンＤ", company: "DTアクシス株式会社", price: "評価療養（4年間）", method: "評価療養", bonus: "なし", hasBonus: false, hopePrice: "―（評価療養）", hopeTech: "", patients: 0, marketDecided: 0, marketHope: 0, hta: "対象外", purpose: "うつ病患者の精神症状の緩和（SaMD評価療養）。", techFee: "―", notes: "実施期間4年間・少なくとも2年に1回報告。", isTimeLimited: true, isChallenge: false },
+            { id: "R8-0513-10", decisionId: "DEC-R8-0513", pages: "P.39-42", listingDate: "令和8年6月1日", listingKey: "2026-06", category: "C2(新機能・新技術)", name: "Artemis プログラマ", company: "アボットメディカルジャパン合同会社", price: "新規技術料評価（C110-2 注3: 705点）", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "新規技術料希望", hopeTech: "C110-2 810点 + 注2 140点 + C167 600点", patients: 2282, marketDecided: 0.014, marketHope: 0.014, hta: "非該当（50億円未満）", purpose: "DBS療法向け遠隔プログラミング用SaMD。", techFee: "C110-2 注3 705点（情報通信機器使用）", notes: "医療技術評価分科会審議案件。市場規模1,368,000円。", isTimeLimited: false, isChallenge: false },
+
+            // R8.1.23 (DEC-R8-0123)
+            { id: "R8-0123-01", decisionId: "DEC-R8-0123", pages: "P.3-7", listingDate: "令和8年3月1日", listingKey: "2026-03", category: "C2(新機能・新技術)", name: "Guardant360 CDx がん遺伝子パネル", company: "ガーダントヘルスジャパン株式会社", price: "新規技術料（各2,500点）", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "5,000点 / 44,000点", hopeTech: "D006-27 8 / D006-19", patients: 29176, marketDecided: 0.4, marketHope: 12.6, hta: "非該当（50億円未満）", purpose: "固形がん全血包括的ゲノムプロファイル取得・CDx。", techFee: "D006-27 7 準用 2,500点", notes: "乳癌ESR1・固形癌HER2を追加。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0123-02a", decisionId: "DEC-R8-0123", pages: "P.8-13", listingDate: "令和8年3月1日", listingKey: "2026-03", category: "C2(新機能・新技術)", name: "Paradise カテーテル", company: "大塚メディカルデバイス株式会社", price: "694,000円", method: "原価計算方式", bonus: "有用性加算10%（係数0.2）", hasBonus: true, hopePrice: "1,010,000円", hopeTech: "有用性加算25%（5p）希望 / 外国比0.78", patients: 330093, marketDecided: 32.0, marketHope: 46.62, hta: "非該当（50億円未満）", purpose: "治療抵抗性高血圧症に対する超音波腎デナベーション。", techFee: "K613 腎血管性高血圧症手術 31,840点", notes: "販売名: Paradise システム。外国比0.53。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0123-02b", decisionId: "DEC-R8-0123", pages: "P.8-13", listingDate: "令和8年3月1日", listingKey: "2026-03", category: "C2(新機能・新技術)", name: "Paradise カートリッジ・冷却水", company: "大塚メディカルデバイス株式会社", price: "124,000円", method: "原価計算方式", bonus: "なし", hasBonus: false, hopePrice: "146,000円", hopeTech: "原価計算方式 / 外国比0.92", patients: 330093, marketDecided: 2.85, marketHope: 3.36, hta: "非該当（50億円未満）", purpose: "Paradise カテーテル併用冷却カートリッジ・冷却水。", techFee: "K613 腎血管性高血圧症手術 31,840点", notes: "販売名: Paradise システム。外国比0.79。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0123-03", decisionId: "DEC-R8-0123", pages: "P.14-18", listingDate: "令和8年3月1日", listingKey: "2026-03", category: "C2(新機能・新技術)", name: "Symplicity Spyral 腎デナベーションシステム", company: "日本メドトロニック株式会社", price: "1,410,000円", method: "原価計算方式", bonus: "有用性加算10%（係数0.2）", hasBonus: true, hopePrice: "1,510,000円", hopeTech: "有用性加算10%（2p）希望 / 外国比1.25", patients: 550268, marketDecided: 8.41, marketHope: 9.01, hta: "非該当（50億円未満）", purpose: "多電極腎デナベーションカテーテル。", techFee: "K613 腎血管性高血圧症手術 31,840点", notes: "開示度50%未満で加算係数0.2。外国比1.17。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0123-04a", decisionId: "DEC-R8-0123", pages: "P.19-25", listingDate: "令和8年3月1日", listingKey: "2026-03", category: "C2(新機能・新技術)", name: "オプチューンルア（小型）", company: "ノボキュア株式会社", price: "48,800円", method: "類似機能区分比較方式", bonus: "有用性加算 10%", hasBonus: true, hopePrice: "62,200円", hopeTech: "有用性加算20%希望 / 外国比1.02", patients: 1046, marketDecided: 13.7, marketHope: 17.9, hta: "非該当（50億円未満）", purpose: "非小細胞肺癌向け腫瘍治療電場（TTフィールド）。", techFee: "C118 在宅腫瘍治療電場療法指導管理料 2,800点", notes: "1月60枚限度。市場規模は小型・大型合算。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0123-04b", decisionId: "DEC-R8-0123", pages: "P.19-25", listingDate: "令和8年3月1日", listingKey: "2026-03", category: "C2(新機能・新技術)", name: "オプチューンルア（大型）", company: "ノボキュア株式会社", price: "65,000円", method: "類似機能区分比較方式", bonus: "有用性加算 10%", hasBonus: true, hopePrice: "95,700円", hopeTech: "有用性加算20%希望 / 外国比1.02", patients: 1046, marketDecided: 13.7, marketHope: 17.9, hta: "非該当（50億円未満）", purpose: "非小細胞肺癌向け腫瘍治療電場（TTフィールド）。", techFee: "C118 在宅腫瘍治療電場療法指導管理料 2,800点", notes: "1月60枚限度。市場規模は小型・大型合算。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0123-05", decisionId: "DEC-R8-0123", pages: "P.26-29", listingDate: "令和8年3月1日", listingKey: "2026-03", category: "C2(新機能・新技術)", name: "TriClip システム", company: "アボットメディカルジャパン合同会社", price: "3,060,000円", method: "原価計算方式", bonus: "なし", hasBonus: false, hopePrice: "3,930,000円", hopeTech: "有用性加算5%（1p）希望 / 外国比0.63", patients: 4503, marketDecided: 21.0, marketHope: 27.0, hta: "非該当（50億円未満）", purpose: "経カテーテル的三尖弁修復システム。", techFee: "K559-3 経皮的僧帽弁クリップ術 34,930点", notes: "2個目以降は100分の50で算定。外国比0.49。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0123-06", decisionId: "DEC-R8-0123", pages: "P.30-33", listingDate: "令和8年3月1日", listingKey: "2026-03", category: "R(再製造)", name: "再製造心腔内超音波カテーテル ＡＳ", company: "日本ストライカー株式会社", price: "229,000円", method: "再製造係数 0.7", bonus: "なし", hasBonus: false, hopePrice: "229,000円", hopeTech: "168(2) 327,000円 × 再製造係数0.7 / 外国比1.0", patients: 183988, marketDecided: 25.27, marketHope: 25.27, hta: "非該当（50億円未満）", purpose: "再製造（R区分）心腔内超音波カテーテル。", techFee: "D206 注10 心腔内超音波検査加算 400点", notes: "再製造係数0.7。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0123-07", decisionId: "DEC-R8-0123", pages: "P.34-38", listingDate: "令和8年2月1日", listingKey: "2026-02", category: "E3(新項目)", name: "BioFire 肺炎パネル", company: "ビオメリュー・ジャパン株式会社", price: "1,273点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "2,631点", hopeTech: "D023/D012/D019 複数項目合算希望", patients: 44200, marketDecided: 5.63, marketHope: 11.63, hta: "対象外", purpose: "肺炎起因病原体・薬剤耐性遺伝子の多項目同時検出（33種）。", techFee: "D019 3(310点) + D023 22(963点)", notes: "集中治療室管理料等の施設基準あり。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0123-08", decisionId: "DEC-R8-0123", pages: "P.39-42", listingDate: "令和8年2月1日", listingKey: "2026-02", category: "E3(新項目)", name: "Toxo-IgG Avidity・アボット", company: "アボットジャパン合同会社", price: "425点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "873点", hopeTech: "D012 65 鳥特異的IgG抗体 873点希望", patients: 6749, marketDecided: 0.3, marketHope: 0.62, hta: "対象外", purpose: "トキソプラズマIgGアビディティ検査。", techFee: "D012 60 425点", notes: "妊娠満16週未満の妊婦対象。", isTimeLimited: false, isChallenge: false },
+            { id: "R8-0123-09", decisionId: "DEC-R8-0123", pages: "P.43-46", listingDate: "令和8年2月1日", listingKey: "2026-02", category: "E3(新項目)", name: "エクルーシス試薬 Anti-AAVrh74", company: "ロシュ・ダイアグノスティックス株式会社", price: "12,850点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "12,850点", hopeTech: "D012 66 抗AAV9抗体準用", patients: 120, marketDecided: 0.15, marketHope: 0.15, hta: "対象外", purpose: "抗AAVrh74抗体測定（DMD遺伝子治療適応判定）。", techFee: "D012 66 12,850点", notes: "決定・希望同額。", isTimeLimited: false, isChallenge: false },
+
+            // R7.12.17 (DEC-R7-1217)
+            { id: "R7-1217-01a", decisionId: "DEC-R7-1217", pages: "P.2-6", listingDate: "令和8年3月1日", listingKey: "2026-03", category: "C1(新機能)", name: "Osia システム（OSI200 インプラント）", company: "株式会社日本コクレア", price: "744,000円", method: "類似機能区分比較方式", bonus: "改良加算 5%（1p）", hasBonus: true, hopePrice: "768,000円", hopeTech: "改良加算10%希望 / 外国比0.62", patients: 1365, marketDecided: 0.47, marketHope: 0.48, hta: "非該当（50億円未満）", purpose: "直接振動型骨導補聴器（側頭骨埋込型）。", techFee: "K305-2 24,490点", notes: "外国比0.60。", isTimeLimited: false, isChallenge: false },
+            { id: "R7-1217-01b", decisionId: "DEC-R7-1217", pages: "P.2-6", listingDate: "令和8年3月1日", listingKey: "2026-03", category: "C1(新機能)", name: "Osia システム（Osia 2 サウンドプロセッサ）", company: "株式会社日本コクレア", price: "325,000円", method: "類似機能区分比較方式", bonus: "なし", hasBonus: false, hopePrice: "325,000円", hopeTech: "211(2) 音声信号処理装置 / 外国比0.62", patients: 1365, marketDecided: 0.20, marketHope: 0.20, hta: "非該当（50億円未満）", purpose: "直接振動型骨導補聴器（音声信号処理装置）。", techFee: "K305-2 24,490点", notes: "外国比0.62。", isTimeLimited: false, isChallenge: false },
+            { id: "R7-1217-02", decisionId: "DEC-R7-1217", pages: "P.7-12", listingDate: "令和8年3月1日", listingKey: "2026-03", category: "C1(新機能)", name: "Sphere-9 カテーテル", company: "日本メドトロニック株式会社", price: "883,000円", method: "類似機能区分比較方式", bonus: "経済性加算 201,500円", hasBonus: true, hopePrice: "976,000円（2年間 988,000円）", hopeTech: "有用性5%＋経済性271,500円＋迅速導入評価希望", patients: 43430, marketDecided: 44.6, marketHope: 49.9, hta: "非該当（50億円未満）", purpose: "心房細動の電気生理学的マッピング及び焼灼治療。", techFee: "K595 40,760点 / 34,370点", notes: "定額の経済性加算（201,500円）適用。", isTimeLimited: false, isChallenge: false },
+            { id: "R7-1217-03", decisionId: "DEC-R7-1217", pages: "P.13-17", listingDate: "令和8年3月1日", listingKey: "2026-03", category: "C1(新機能)", name: "カンシャス", company: "テルモ株式会社", price: "192,000円", method: "類似機能区分比較方式", bonus: "改良加算 10%", hasBonus: true, hopePrice: "191,000円（暫定173,000円）", hopeTech: "改良加算10%（2p）希望", patients: 31871, marketDecided: 26.7, marketHope: 26.6, hta: "非該当（50億円未満）", purpose: "橈骨動脈穿刺対応型の再狭窄抑制PTAバルーンカテーテル。", techFee: "K616 四肢血管拡張術 22,590点", notes: "暫定価格173,000円。", isTimeLimited: false, isChallenge: false },
+            { id: "R7-1217-04", decisionId: "DEC-R7-1217", pages: "P.18-21", listingDate: "令和8年3月1日", listingKey: "2026-03", category: "C2(新機能・新技術)", name: "冷凍手術器 Visual-ICE", company: "ボストン・サイエンティフィックジャパン株式会社", price: "新規技術料評価（K773-4: 52,800点）", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "新規技術料希望", hopeTech: "K773-4 52,800点 / K773-5 70,730点希望", patients: 42827, marketDecided: 4.4, marketHope: 5.8, hta: "非該当（50億円未満）", purpose: "肝腫瘍・肺悪性腫瘍・腎血管筋脂肪腫等の凍結凝固。", techFee: "K773-4 52,800点", notes: "市場規模: (1)3.8億+(2)0.6億。", isTimeLimited: false, isChallenge: false },
+            { id: "R7-1217-05", decisionId: "DEC-R7-1217", pages: "P.22-25", listingDate: "令和8年3月1日", listingKey: "2026-03", category: "C2(新機能・新技術)", name: "C2 CryoBalloon システム", company: "HOYA株式会社", price: "389,000円（カートリッジ含）", method: "類似機能区分 / 原価計算", bonus: "なし", hasBonus: false, hopePrice: "377,000円（カートリッジ11,600円）", hopeTech: "市場性加算(II) 5%希望 / 外国比1.25", patients: 1700, marketDecided: 1.18, marketHope: 1.15, hta: "非該当（50億円未満）", purpose: "食道がん病変の内視鏡下冷凍アブレーション。", techFee: "K522-2 食道ステント留置術 6,300点", notes: "カートリッジ費用は材料価格に含む。外国比1.25。", isTimeLimited: false, isChallenge: false },
+
+            // R7.11.12 (DEC-R7-1112)
+            { id: "R7-1112-01", decisionId: "DEC-R7-1112", pages: "P.2-7", listingDate: "令和7年12月1日", listingKey: "2025-12", category: "C2(新機能・新技術)", name: "Esprit BTK エベロリムス溶出生体吸収性スキャフォールド", company: "アボットメディカルジャパン合同会社", price: "259,000円（2年間 264,000円）", method: "類似機能区分比較方式", bonus: "有用性加算5%＋迅速導入評価", hasBonus: true, hopePrice: "264,000円（2年間 272,000円）", hopeTech: "有用性5%＋市場性(II)3%希望", patients: 3277, marketDecided: 17.0, marketHope: 17.3, hta: "非該当（50億円未満）", purpose: "CLTI患者の膝下動脈病変に対する生体吸収性ステント。", techFee: "K616 四肢血管拡張術 22,590点", notes: "迅速な保険導入に係る評価（R9.11.30まで+5,000円）。", isTimeLimited: true, isChallenge: false },
+            { id: "R7-1112-02", decisionId: "DEC-R7-1112", pages: "P.8-11", listingDate: "令和7年12月1日", listingKey: "2025-12", category: "C2(新機能・新技術)", name: "軟骨修復材 モチジェル", company: "持田製薬株式会社", price: "1,170,000円", method: "原価計算方式", bonus: "なし", hasBonus: false, hopePrice: "1,290,000円", hopeTech: "原価計算方式・有用性加算10%（2p）希望", patients: 5265, marketDecided: 8.92, marketHope: 9.83, hta: "非該当（50億円未満）", purpose: "膝・肘の関節軟骨損傷の修復補助材。", techFee: "K059 4(14,030点) / K059-2(22,340点)", notes: "海外販売実績なし。", isTimeLimited: false, isChallenge: false },
+            { id: "R7-1112-03", decisionId: "DEC-R7-1112", pages: "P.12-15", listingDate: "令和7年12月1日", listingKey: "2025-12", category: "C2(新機能・新技術)", name: "ディーマ プリント デンチャー ティース", company: "クルツァージャパン株式会社", price: "1歯当たり 59円", method: "原価計算方式", bonus: "なし", hasBonus: false, hopePrice: "1歯当たり 77.36円", hopeTech: "原価計算方式 / 外国比1.10", patients: 185000, marketDecided: 0.6, marketHope: 0.8, hta: "非該当（50億円未満）", purpose: "3Dプリント総義歯（歯冠部用光重合レジン）。", techFee: "M018 2 総義歯 2,420点", notes: "外国比0.84。", isTimeLimited: false, isChallenge: false },
+            { id: "R7-1112-04", decisionId: "DEC-R7-1112", pages: "P.16-20", listingDate: "令和7年12月1日", listingKey: "2025-12", category: "C2(新機能・新技術)", name: "ディーマ プリント デンチャー ベース", company: "クルツァージャパン株式会社", price: "1顎当たり 2,026円", method: "原価計算方式", bonus: "なし", hasBonus: false, hopePrice: "1顎当たり 2,684円", hopeTech: "原価計算方式 / 外国比1.245", patients: 185000, marketDecided: 1.6, marketHope: 2.1, hta: "非該当（50億円未満）", purpose: "3Dプリント総義歯（義歯床用光重合レジン）。", techFee: "M018 2 総義歯 2,420点", notes: "外国比0.94。", isTimeLimited: false, isChallenge: false },
+            { id: "R7-1112-05", decisionId: "DEC-R7-1112", pages: "P.21-23", listingDate: "令和7年12月1日", listingKey: "2025-12", category: "E3(新項目)", name: "ID NOW RS ウイルス", company: "アボット ダイアグノスティクス メディカル株式会社", price: "291点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "291点", hopeTech: "D023 6 マイコプラズマ核酸検出準用", patients: 300000, marketDecided: 0.5, marketHope: 9.6, hta: "対象外", purpose: "鼻腔ぬぐい液中のRSウイルスRNA迅速検出。", techFee: "D023 6 291点", notes: "抗原陰性の入院・1歳未満・パリビズマブ/ニルセビマブ適応患者等。", isTimeLimited: false, isChallenge: false },
+            { id: "R7-1112-06a", decisionId: "DEC-R7-1112", pages: "P.24-27", listingDate: "令和7年12月1日", listingKey: "2025-12", category: "E3(新項目)", name: "NF155 抗体「ヤマサ」EIA", company: "ヤマサ醤油株式会社", price: "1,000点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "1,920点", hopeTech: "D014 47(1,000点)+D014 43(460点×2)希望", patients: 478, marketDecided: 0.048, marketHope: 0.092, hta: "対象外", purpose: "自己免疫性ノドパチー・CIDP診断補助の自己抗体検査。", techFee: "D014 47 抗アクアポリン4抗体 1,000点", notes: "市場規模・患者数は上限値目安。", isTimeLimited: false, isChallenge: false },
+            { id: "R7-1112-06b", decisionId: "DEC-R7-1112", pages: "P.24-27", listingDate: "令和7年12月1日", listingKey: "2025-12", category: "E3(新項目)", name: "CNTN1 抗体「ヤマサ」EIA", company: "ヤマサ醤油株式会社", price: "1,000点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "1,920点", hopeTech: "D014 47(1,000点)+D014 43(460点×2)希望", patients: 325, marketDecided: 0.033, marketHope: 0.062, hta: "対象外", purpose: "自己免疫性ノドパチー・CIDP診断補助の自己抗体検査。", techFee: "D014 47 抗アクアポリン4抗体 1,000点", notes: "市場規模・患者数は上限値目安。", isTimeLimited: false, isChallenge: false },
+
+            // R7.10.15 (DEC-R7-1015)
+            { id: "R7-1015-01", decisionId: "DEC-R7-1015", pages: "P.2-4", listingDate: "令和7年11月1日", listingKey: "2025-11", category: "E3(新項目)", name: "赤痢アメーバ抗体 ELISA-IBL", company: "株式会社免疫生物研究所", price: "223点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "223点", hopeTech: "D012 49 赤痢アメーバ抗体半定量準用", patients: 21965, marketDecided: 0.251, marketHope: 0.251, hta: "対象外", purpose: "血清中の赤痢アメーバ抗体の検出（診断補助）。", techFee: "D012 49 223点", notes: "5学会適正使用指針に従い一連の治療で1回限り。", isTimeLimited: false, isChallenge: false },
+
+            // R7.9.17 (DEC-R7-0917)
+            { id: "R7-0917-01", decisionId: "DEC-R7-0917", pages: "P.2-6", listingDate: "令和7年12月1日", listingKey: "2025-12", category: "C1(新機能)", name: "ゴア エクスクルーダー胸腹部大動脈ブランチ型ステントグラフトシステム", company: "日本ゴア合同会社", price: "3,820,000円（2年間 3,840,000円）", method: "原価計算方式", bonus: "有用性加算5%（係数0.2）＋迅速導入評価", hasBonus: true, hopePrice: "6,610,000円（2年間 7,110,000円）", hopeTech: "有用性加算20%（4p）＋迅速導入評価 / 外国比1.50", patients: 517, marketDecided: 9.89, marketHope: 17.1, hta: "非該当（50億円未満）", purpose: "本品は、胸腹部大動脈瘤を有する患者及び傍腎動脈腹部大動脈瘤を有する患者のうち、解剖学的要件を満たし、外科的修復術が困難な患者に対する治療のため、本品との併用における有効性及び安全性が確認された指定のステントグラフトと組み合わせて使用する。", techFee: "Ｋ５６１ ステントグラフト内挿術 ２ １以外の場合 ロ 腹部大動脈 49,440点", notes: "令和9年11月30日まで迅速な保険導入に係る評価（+18,893円）。外国平均価格比0.87。", isTimeLimited: true, isChallenge: false },
+            { id: "R7-0917-02", decisionId: "DEC-R7-0917", pages: "P.7-10", listingDate: "令和7年12月1日", listingKey: "2025-12", category: "C1(新機能)", name: "ゴア バイアバーン ＶＢＸ バルーン拡張型ステントグラフト", company: "日本ゴア合同会社", price: "322,000円", method: "類似機能区分比較方式", bonus: "なし", hasBonus: false, hopePrice: "322,000円", hopeTech: "191 末梢血管用ステントグラフト (1)標準型 322,000円", patients: 22268, marketDecided: 20.8, marketHope: 20.8, hta: "非該当（50億円未満）", purpose: "本品は、腸骨動脈に新規病変又は再狭窄病変がある症候性末梢動脈疾患患者の血流を改善する目的で使用する。また、胸腹部大動脈瘤を有する患者及び傍腎動脈腹部大動脈瘤を有する患者の治療において、腹腔動脈、上腸間膜動脈及び腎動脈に留置し、本品と併用する際の有効性及び安全性が確認された指定のステントグラフトと組み合わせて使用することができる。", techFee: "Ｋ５６１ ステントグラフト内挿術 ２ １以外の場合 ロ 腹部大動脈 49,440点", notes: "市場規模: (1)既存15.1億 + (2)TAMBE併用5.7億。外国平均価格比0.50。", isTimeLimited: false, isChallenge: false },
+            { id: "R7-0917-03", decisionId: "DEC-R7-0917", pages: "P.11-13", listingDate: "令和7年12月1日", listingKey: "2025-12", category: "C1(新機能)", name: "ゴア トリルーメンカテーテル", company: "日本ゴア合同会社", price: "102,000円", method: "原価計算方式", bonus: "なし", hasBonus: false, hopePrice: "140,000円", hopeTech: "原価計算方式 / 外国比0.94", patients: 517, marketDecided: 0.26, marketHope: 0.4, hta: "非該当（50億円未満）", purpose: "本品は、複数の分枝血管にステントグラフト留置術を行う際に、複数のガイドワイヤーを使用してプルスルーワイヤーアクセスを確立する目的で使用されるマルチルーメンカテーテルである。", techFee: "Ｋ５６１ ステントグラフト内挿術 ２ １以外の場合 ロ 腹部大動脈 49,440点", notes: "外国平均価格比0.68。", isTimeLimited: false, isChallenge: false },
+
+            // R7.8.6 (DEC-R7-0806)
+            { id: "R7-0806-01", decisionId: "DEC-R7-0806", pages: "P.2-5", listingDate: "令和7年9月1日", listingKey: "2025-09", category: "C1(新機能)", name: "Conamon PVP キット", company: "テクノロジー＆リサーチジャパン株式会社", price: "1g 当たり 19,800円", method: "類似機能区分比較方式", bonus: "なし", hasBonus: false, hopePrice: "396,700円", hopeTech: "079 骨セメント(3) + 164 椎体形成用材料セット", patients: 52898, marketDecided: 7.1, marketHope: 7.1, hta: "非該当（50億円未満）", purpose: "本品は１から３椎体の有痛性の第５胸椎（T5）～第５腰椎（L5）骨折に対する経皮的椎体形成術（PVP）に用いて疼痛の軽減を図ることを目的とする。", techFee: "Ｋ１４２－４ 経皮的椎体形成術 19,960点", notes: "1回の手術に対し20g限度。海外販売実績なし。", isTimeLimited: false, isChallenge: false },
+            { id: "R7-0806-02", decisionId: "DEC-R7-0806", pages: "P.6-9", listingDate: "令和7年9月1日", listingKey: "2025-09", category: "C2(新機能・新技術)", name: "サーフローMidela", company: "テルモ株式会社", price: "5,790円", method: "原価計算方式", bonus: "なし", hasBonus: false, hopePrice: "6,980円", hopeTech: "改良加算25%（5p）希望 / G005-3 700点希望", patients: 107521, marketDecided: 2.3, marketHope: 2.8, hta: "非該当（50億円未満）", purpose: "本品は、肘窩を含む上腕の末梢血管から経皮的にアクセスし上腕の静脈へ挿入留置し、輸液又は血液の採取等を行うものである。", techFee: "Ｄ２１５ 超音波検査 ２ ロ (3) 350点", notes: "外国での販売実績なし。", isTimeLimited: false, isChallenge: false },
+            { id: "R7-0806-03", decisionId: "DEC-R7-0806", pages: "P.10-12", listingDate: "令和7年9月1日", listingKey: "2025-09", category: "E3(新項目)", name: "ConcizuTraceTM ELISA キット", company: "パシフィックブリッジメディカル株式会社", price: "12,850点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "12,850点", hopeTech: "Ｄ０１２ 感染症免疫学的検査 66 抗AAV9抗体 12,850点", patients: 20, marketDecided: 0.027, marketHope: 0.027, hta: "対象外", purpose: "血漿中のコンシズマブ濃度の測定（コンシズマブ投与中の血友病Ａ及び血友病Ｂ患者におけるコンシズマブ用量調整の判断のための補助）", techFee: "Ｄ０１２ 66 12,850点", notes: "決定・希望同額。", isTimeLimited: false, isChallenge: false },
+            { id: "R7-0806-04", decisionId: "DEC-R7-0806", pages: "P.13-15", listingDate: "令和7年9月1日", listingKey: "2025-09", category: "E3(新項目)", name: "ipsogen IDH1 変異検出キット RGQ ｢キアゲン｣", company: "株式会社キアゲン", price: "2,500点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "2,500点", hopeTech: "Ｄ００４－２ １ イ （１） 2,500点", patients: 2415, marketDecided: 0.36, marketHope: 0.36, hta: "対象外", purpose: "急性骨髄性白血病（AML）患者の血液または骨髄穿刺検体から抽出したゲノムDNA中のIDH1遺伝子変異の検出（イボシデニブのAML患者への適応判定の補助）", techFee: "Ｄ００４－２ １ イ （１） 2,500点", notes: "決定・希望同額。", isTimeLimited: false, isChallenge: false },
+            { id: "R7-0806-05", decisionId: "DEC-R7-0806", pages: "P.16-18", listingDate: "令和7年9月1日", listingKey: "2025-09", category: "E3(新項目)", name: "エクルーシス試薬 β－アミロイド１－４２ / リン酸化タウ１８１", company: "ロシュ・ダイアグノスティックス株式会社", price: "1,282点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "1,282点", hopeTech: "Ｄ００４ 15 アミロイドβ42/40 比（髄液） 1,282点", patients: 85799, marketDecided: 4.61, marketHope: 4.61, hta: "対象外", purpose: "脳脊髄液中のβ-アミロイド１－４２の測定・脳脊髄液中の１８１位リン酸化タウ蛋白の測定（脳内アミロイドβの蓄積状態把握の補助）", techFee: "Ｄ００４ 15 1,282点", notes: "決定・希望同額。", isTimeLimited: false, isChallenge: false },
+
+            // R7.7.16 (DEC-R7-0716)
+            { id: "R7-0716-01a", decisionId: "DEC-R7-0716", pages: "P.2-7", listingDate: "令和7年9月1日", listingKey: "2025-09", category: "C1(新機能)", name: "ゴア TAG 胸部大動脈ブランチ型ステントグラフトシステム（AC）", company: "日本ゴア合同会社", price: "3,320,000円", method: "原価計算方式", bonus: "有用性加算 15%（係数0.2）", hasBonus: true, hopePrice: "5,310,000円", hopeTech: "有用性加算20%希望 / 外国比1.13", patients: 1715, marketDecided: 22.8, marketHope: 36.4, hta: "非該当（50億円未満）", purpose: "胸部下行大動脈病変に対する左鎖骨下動脈血流温存型ステントグラフト（AC）。", techFee: "K561 2 イ 胸部大動脈 56,560点", notes: "外国比0.71。開示度50%未満で係数0.2。", isTimeLimited: false, isChallenge: false },
+            { id: "R7-0716-01b", decisionId: "DEC-R7-0716", pages: "P.2-7", listingDate: "令和7年9月1日", listingKey: "2025-09", category: "C1(新機能)", name: "ゴア TAG 胸部大動脈ブランチ型ステントグラフトシステム（SB）", company: "日本ゴア合同会社", price: "976,000円", method: "原価計算方式", bonus: "有用性加算 15%（係数0.2）", hasBonus: true, hopePrice: "1,480,000円", hopeTech: "有用性加算20%希望 / 外国比1.50", patients: 1715, marketDecided: 7.2, marketHope: 10.8, hta: "非該当（50億円未満）", purpose: "胸部下行大動脈病変に対する左鎖骨下動脈血流温存型ステントグラフト（SB）。", techFee: "K561 2 イ 胸部大動脈 56,560点", notes: "外国比0.99。開示度50%未満で係数0.2。", isTimeLimited: false, isChallenge: false },
+            { id: "R7-0716-01c", decisionId: "DEC-R7-0716", pages: "P.2-7", listingDate: "令和7年9月1日", listingKey: "2025-09", category: "C1(新機能)", name: "ゴア TAG 胸部大動脈ブランチ型ステントグラフトシステム（AE）", company: "日本ゴア合同会社", price: "1,020,000円", method: "原価計算方式", bonus: "有用性加算 15%（係数0.2）", hasBonus: true, hopePrice: "1,630,000円", hopeTech: "有用性加算20%希望 / 外国比1.18", patients: 1715, marketDecided: 1.3, marketHope: 2.1, hta: "非該当（50億円未満）", purpose: "胸部下行大動脈病変に対する左鎖骨下動脈血流温存型ステントグラフト（AE）。", techFee: "K561 2 イ 胸部大動脈 56,560点", notes: "外国比0.74。開示度50%未満で係数0.2。", isTimeLimited: false, isChallenge: false },
+            { id: "R7-0716-02", decisionId: "DEC-R7-0716", pages: "P.8-11", listingDate: "令和7年9月1日", listingKey: "2025-09", category: "C1(新機能)", name: "Propel 鼻腔内ステント", company: "日本メドトロニック株式会社", price: "124,000円", method: "原価計算方式", bonus: "有用性加算 10%（係数0.2）", hasBonus: true, hopePrice: "170,000円", hopeTech: "有用性加算15%希望 / 外国比1.09", patients: 39567, marketDecided: 14.8, marketHope: 20.23, hta: "非該当（50億円未満）", purpose: "本品は、成人の慢性鼻副鼻腔炎の患者に対して、副鼻腔手術後の副鼻腔の開存性を維持するために用いる。", techFee: "K340-4〜K340-7 / J100", notes: "外国比0.79。原則2個限度（4個まで）。", isTimeLimited: false, isChallenge: false },
+            { id: "R7-0716-03", decisionId: "DEC-R7-0716", pages: "P.12-15", listingDate: "令和7年9月1日", listingKey: "2025-09", category: "C2(新機能・新技術)", name: "CureApp AUD 飲酒量低減治療補助アプリ", company: "株式会社CureApp", price: "7,010円", method: "類似機能区分比較方式", bonus: "なし", hasBonus: false, hopePrice: "7,330円", hopeTech: "227 高血圧症治療補助アプリ / 市場性加算(II)5%希望", patients: 217620, marketDecided: 7.2, marketHope: 7.6, hta: "非該当（50億円未満）", purpose: "アルコール依存症患者の飲酒量低減治療補助。", techFee: "B005-14 90点 + 導入期加算50点", notes: "6か月限度・月1回算定。", isTimeLimited: false, isChallenge: false },
+            { id: "R7-0716-04", decisionId: "DEC-R7-0716", pages: "P.16-18", listingDate: "令和7年8月1日", listingKey: "2025-08", category: "E3(新項目)", name: "ジーンキューブMPXV", company: "東洋紡株式会社", price: "700点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "700点", hopeTech: "D023「19」SARS-CoV-2 核酸検出 700点", patients: 2700, marketDecided: 0.189, marketHope: 0.189, hta: "対象外", purpose: "皮膚病変、粘膜病変又は咽頭ぬぐい液中のエムポックスウイルスＤＮＡの検出(エムポックスウイルス感染の診断補助)", techFee: "D023 19 700点", notes: "決定・希望同額。", isTimeLimited: false, isChallenge: false },
+
+            // R7.6.18 (DEC-R7-0618)
+            { id: "R7-0618-01", decisionId: "DEC-R7-0618", pages: "P.2-6", listingDate: "令和7年9月1日", listingKey: "2025-09", category: "C1(新機能)", name: "ネクスパウダー", company: "センチュリーメディカル株式会社", price: "１ｇ当たり 17,600円", method: "類似機能区分比較方式", bonus: "なし", hasBonus: false, hopePrice: "21,100円/g", hopeTech: "原価計算方式・改良加算10%希望 / 外国比0.63", patients: 240113, marketDecided: 9.5, marketHope: 11.2, hta: "非該当（50億円未満）", purpose: "非静脈瘤性消化管出血に対する止血を目的として使用する。", techFee: "Ｋ６５４ 内視鏡的消化管止血術 4,600点等", notes: "原則3gまで。外国平均価格比0.53。", isTimeLimited: false, isChallenge: false },
+
+            // R7.5.14 (DEC-R7-0514)
+            { id: "R7-0514-01", decisionId: "DEC-R7-0514", pages: "P.2-4", listingDate: "令和7年6月1日", listingKey: "2025-06", category: "C1(新機能)", name: "COOK Hemospray 内視鏡的非吸収性止血材", company: "クックメディカルジャパン合同会社", price: "1g 当たり 2,640円", method: "類似機能区分比較方式", bonus: "なし", hasBonus: false, hopePrice: "176,000円", hopeTech: "原価計算方式・有用性加算15%希望 / 外国比1.42", patients: 124445, marketDecided: 0, marketHope: 8.68, hta: "非該当", purpose: "本品は内視鏡的に消化管内へ挿入し、非静脈瘤性消化管出血の止血に使用される。", techFee: "Ｋ６５４ 4,600点 / Ｋ７２２ 10,390点", notes: "原則20gまで。外国比0.43。", isTimeLimited: false, isChallenge: false },
+            { id: "R7-0514-02", decisionId: "DEC-R7-0514", pages: "P.5-8", listingDate: "令和7年6月1日", listingKey: "2025-06", category: "C2(新機能・新技術)", name: "軟質実物大３Ｄ心臓モデル", company: "株式会社クロスメディカル", price: "新規技術料評価（18,000点）", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "419,733円", hopeTech: "原価計算方式 / K939 2 2,000点希望", patients: 569, marketDecided: 0, marketHope: 2.4, hta: "対象外", purpose: "既存の画像診断では診断や術式決定が困難な複雑先天性心疾患患者に対し、マルチスライスＣＴ画像情報を基に作製された実物大心臓３Ｄモデルである。", techFee: "Ｋ９３９ ２ 9回分合算 18,000点", notes: "特定保険医療材料としては設定せず新規技術料にて評価。", isTimeLimited: false, isChallenge: false },
+            { id: "R7-0514-03", decisionId: "DEC-R7-0514", pages: "P.9-11", listingDate: "令和7年6月1日", listingKey: "2025-06", category: "E3(新項目)", name: "OncoGuideTM EpiLightTM メチル化検出キット", company: "株式会社理研ジェネシス", price: "2,500点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "5,000点", hopeTech: "D006-4 遺伝的検査 2 処理が複雑なもの 5,000点希望", patients: 13600, marketDecided: 0, marketHope: 4.75, hta: "対象外", purpose: "がん組織から抽出したDNAをバイサルファイト変換処理した検体中のメチル化状態の検出（結腸・直腸癌における治療薬の選択の補助）", techFee: "D004-2 1 イ (1) 2,500点", notes: "患者1人につき1回限り。", isTimeLimited: false, isChallenge: false },
+
+            // R7.4.9 (DEC-R7-0409)
+            { id: "R7-0409-01", decisionId: "DEC-R7-0409", pages: "P.2-5", listingDate: "令和7年6月1日", listingKey: "2025-06", category: "C2(新機能・新技術)", name: "Hot AXIOS システム", company: "ボストン・サイエンティフィックジャパン株式会社", price: "502,000円", method: "類似機能区分比較方式", bonus: "なし", hasBonus: false, hopePrice: "502,000円", hopeTech: "201 膵臓用瘻孔形成補綴材留置システム 502,000円", patients: 19812, marketDecided: 7.99, marketHope: 7.99, hta: "非該当", purpose: "1．本品は、胃壁又は腸壁に密着している、症候性膵仮性嚢胞又は70％以上の液体成分を認める症候性被包化壊死に対し、経胃又は経十二指腸的な内視鏡治療に使用される。2．本品は、手術のリスクが高い急性胆嚢炎患者に対し、経胃又は経十二指腸的に内視鏡下胆嚢ドレナージを行う目的で使用される。", techFee: "K705 膵嚢胞胃（腸）バイパス術 １ 内視鏡によるもの 13,820点", notes: "決定・希望同額。外国平均価格比0.86。", isTimeLimited: false, isChallenge: false },
+
+            // R7.3.12 (DEC-R7-0312)
+            { id: "R7-0312-01", decisionId: "DEC-R7-0312", pages: "P.2-5", listingDate: "令和7年6月1日", listingKey: "2025-06", category: "C2(新機能・新技術)", name: "TVC NIRS カテーテル", company: "株式会社グッドマン", price: "132,000円", method: "類似機能区分比較方式", bonus: "なし", hasBonus: false, hopePrice: "270,000円", hopeTech: "原価計算方式・有用性加算(15%)希望 / 外国比1.25", patients: 33676, marketDecided: 0, marketHope: 13.1, hta: "非該当", purpose: "近赤外線分光法（NIRS）を用いて血管壁の脂質コアプラーク（LCP）を検出し、画像情報を診断のために提供するNIRS機能を有するカテーテルである。", techFee: "Ｄ２０６ 心臓カテーテル法による諸検査 注３ 400点準用", notes: "外国平均価格比0.61。", isTimeLimited: false, isChallenge: false },
+
+            // R7.2.19 (DEC-R7-0219)
+            { id: "R7-0219-01", decisionId: "DEC-R7-0219", pages: "P.2-5", listingDate: "令和7年3月1日", listingKey: "2025-03", category: "C1(新機能)", name: "SelectSecure リード", company: "日本メドトロニック株式会社", price: "78,700円", method: "類似機能区分比較方式", bonus: "改良加算 10%", hasBonus: true, hopePrice: "78,700円", hopeTech: "113(1)①ア標準型・改良加算10% / 外国比0.38", patients: 35639, marketDecided: 5.3, marketHope: 5.3, hta: "非該当", purpose: "本品は、不整脈を治療するために植込み型心臓ペースメーカ等のパルス発生器と接続して体内に植え込んで使用するペーシングリードである。", techFee: "Ｋ５９７ ２ 9,520点 / Ｋ５９７－２ 4,000点", notes: "決定・希望同額。", isTimeLimited: false, isChallenge: false },
+            { id: "R7-0219-02", decisionId: "DEC-R7-0219", pages: "P.6-9", listingDate: "令和7年3月1日", listingKey: "2025-03", category: "C1(新機能)", name: "InterStim X 仙骨神経刺激システム", company: "日本メドトロニック株式会社", price: "1,060,000円", method: "類似機能区分比較方式", bonus: "改良加算 5%", hasBonus: true, hopePrice: "1,060,000円", hopeTech: "184(1)標準型・改良加算5% / 外国比0.66", patients: 41858, marketDecided: 2.03, marketHope: 2.03, hta: "非該当", purpose: "本品は植込み型神経刺激システムで、保存的療法が無効又は適用できない患者に対し、過活動膀胱又は便失禁の改善を目的とする仙骨神経刺激療法に使用される。", techFee: "Ｋ１９０－６ / Ｋ１９０－７", notes: "決定・希望同額。", isTimeLimited: false, isChallenge: false },
+            { id: "R7-0219-03", decisionId: "DEC-R7-0219", pages: "P.10-13", listingDate: "令和7年3月1日", listingKey: "2025-03", category: "C1(新機能)", name: "Baylis RF トランスセプタルワイヤー", company: "ボストン・サイエンティフィックジャパン株式会社", price: "60,900円", method: "類似機能区分比較方式", bonus: "経済性加算 6,800円", hasBonus: true, hopePrice: "60,900円", hopeTech: "177(1)高周波型・経済性加算 / 外国比0.37", patients: 135382, marketDecided: 4.12, marketHope: 4.12, hta: "非該当", purpose: "本品は、経皮的僧帽弁拡張術等や、経心房中隔壁的にカテーテル等を右房から左房へ挿入するための心房中隔孔を作製する場合に使用する。", techFee: "Ｋ５９４ ４ ハ 34,930点 / Ｋ５９５ １ 40,760点", notes: "決定・希望同額。", isTimeLimited: false, isChallenge: false },
+            { id: "R7-0219-04a", decisionId: "DEC-R7-0219", pages: "P.14-20", listingDate: "令和7年3月1日", listingKey: "2025-03", category: "C2(新機能・新技術)", name: "Aurora EV-ICD MRI", company: "日本メドトロニック株式会社", price: "3,560,000円", method: "類似機能区分比較方式", bonus: "有用性加算 15%", hasBonus: true, hopePrice: "3,850,000円", hopeTech: "有用性加算25%希望 / 外国比0.61", patients: 949, marketDecided: 0, marketHope: 31.5, hta: "非該当", purpose: "本品は、心室性頻拍の治療を目的として、体内に植え込み、センシング、カーディオバージョン、抗頻拍ペーシング治療及び除細動を行う血管外植込み型除細動器である。", techFee: "Ｋ５９９ ３ 24,310点 / Ｋ５９９－２ ２ 7,200点", notes: "外国比0.56。", isTimeLimited: false, isChallenge: false },
+            { id: "R7-0219-04b", decisionId: "DEC-R7-0219", pages: "P.14-20", listingDate: "令和7年3月1日", listingKey: "2025-03", category: "C2(新機能・新技術)", name: "Epsila EV MRI リード", company: "日本メドトロニック株式会社", price: "650,000円", method: "類似機能区分比較方式", bonus: "有用性加算 10%", hasBonus: true, hopePrice: "730,000円", hopeTech: "有用性加算25%希望 / 外国比0.93", patients: 949, marketDecided: 0, marketHope: 5.98, hta: "非該当", purpose: "本品は、血管外植込み型除細動器に接続される血管外胸骨下植込み型の4極リードであり、心室性頻拍に対して、センシング、カーディオバージョン、抗頻拍ペーシング治療及び除細動を行うことを目的に使用する。", techFee: "Ｋ５９９ ３ 24,310点 / Ｋ５９９－２ ２ 7,200点", notes: "外国比0.83。", isTimeLimited: false, isChallenge: false },
+            { id: "R7-0219-05", decisionId: "DEC-R7-0219", pages: "P.21-25", listingDate: "令和7年3月1日", listingKey: "2025-03", category: "C2(新機能・新技術)", name: "ヘムサイト解析プログラム / ヘムサイト診断薬", company: "大塚製薬株式会社", price: "新規技術料評価（44,000点）", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "88,000点", hopeTech: "Ｄ００６－１９ ２回分 計88,000点希望", patients: 23540, marketDecided: 0, marketHope: 56.93, hta: "対象外", purpose: "造血器腫瘍又は類縁疾患の包括的なゲノムプロファイリング検査。", techFee: "Ｄ００６－１９ 44,000点", notes: "C2解析プログラムとE3診断薬のセット審議。", isTimeLimited: false, isChallenge: false },
+
+            // R7.1.15 (DEC-R7-0115)
+            { id: "R7-0115-01", decisionId: "DEC-R7-0115", pages: "P.2-5", listingDate: "令和7年3月1日", listingKey: "2025-03", category: "C1(新機能)", name: "Medilizer AGD システム", company: "株式会社Bolt Medical", price: "284,000円", method: "原価計算方式", bonus: "なし", hasBonus: false, hopePrice: "364,000円", hopeTech: "原価計算方式", patients: 39004, marketDecided: 0, marketHope: 3.13, hta: "非該当", purpose: "本品は、脳血管において、血管の屈曲等により通常の方法ではカテーテルを含む血管内治療機器の送達が困難な症例に対して、目的病変へ血管内治療機器を到達することを目的とした医療機器である。", techFee: "Ｋ１７８ / Ｋ１７８－２〜５", notes: "外国リストプライス該当なし。", isTimeLimited: false, isChallenge: false },
+            { id: "R7-0115-02", decisionId: "DEC-R7-0115", pages: "P.6-10", listingDate: "令和7年3月1日", listingKey: "2025-03", category: "C2(新機能・新技術)", name: "ENROUTE 経頚動脈ニューロプロテクションシステム", company: "ヴォーパル・テクノロジーズ株式会社", price: "560,000円", method: "原価計算方式", bonus: "有用性加算 5%", hasBonus: true, hopePrice: "792,000円", hopeTech: "有用性加算5%・外国平均価格調整希望 / 外国比1.25", patients: 1256, marketDecided: 0, marketHope: 5.01, hta: "非該当", purpose: "本品は、頸動脈狭窄患者において、経頸動脈的に血管にアクセスし、頸動脈血管形成術及びステント留置時の塞栓を防止するために使用するデバイスである。", techFee: "Ｋ６０９－２ 経皮的頸動脈ステント留置術 34,740点", notes: "外国平均価格比0.88。", isTimeLimited: false, isChallenge: false },
+
+            // R6.12.11 (DEC-R6-1211)
+            { id: "R6-1211-01a", decisionId: "DEC-R6-1211", pages: "P.3-7", listingDate: "令和7年3月1日", listingKey: "2025-03", category: "C1(新機能)", name: "UNiD Ti ロッド", company: "メドトロニックソファモアダネック株式会社", price: "80,100円", method: "原価計算方式", bonus: "なし", hasBonus: false, hopePrice: "112,000円", hopeTech: "原価計算方式 / 外国比1.18", patients: 69694, marketDecided: 0, marketHope: 0.68, hta: "非該当", purpose: "脊椎固定術用・患者適合型チタンロッド。", techFee: "Ｋ１４２ / Ｋ１４２－２ / Ｋ１４２－３", notes: "外国比0.84。", isTimeLimited: false, isChallenge: false },
+            { id: "R6-1211-01b", decisionId: "DEC-R6-1211", pages: "P.3-7", listingDate: "令和7年3月1日", listingKey: "2025-03", category: "C1(新機能)", name: "UNiD CoCr ロッド", company: "メドトロニックソファモアダネック株式会社", price: "80,100円", method: "原価計算方式", bonus: "なし", hasBonus: false, hopePrice: "128,000円", hopeTech: "原価計算方式 / 外国比1.23", patients: 69694, marketDecided: 0, marketHope: 1.19, hta: "非該当", purpose: "脊椎固定術用・患者適合型CoCrロッド。", techFee: "Ｋ１４２ / Ｋ１４２－２ / Ｋ１４２－３", notes: "外国比0.77。", isTimeLimited: false, isChallenge: false },
+            { id: "R6-1211-02", decisionId: "DEC-R6-1211", pages: "P.8-10", listingDate: "令和7年1月1日", listingKey: "2025-01", category: "E3(新項目)", name: "MEBRIGHT ジェニタリウム Plus DR キット", company: "株式会社 医学生物学研究所", price: "350点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "350点", hopeTech: "Ｄ０２３ 12 膣トリコモナス及びマイコプラズマ・ジェニタリウム同時核酸検出", patients: 683998, marketDecided: 27.47, marketHope: 27.47, hta: "対象外", purpose: "尿又は子宮頸管擦過物中のマイコプラズマ・ジェニタリウムDNA及びマイコプラズマ・ジェニタリウム23S rRNA 遺伝子ドメインV領域の変異の検出", techFee: "Ｄ０２３ 12 350点", notes: "決定・希望同額。", isTimeLimited: false, isChallenge: false },
+            { id: "R6-1211-03", decisionId: "DEC-R6-1211", pages: "P.11-13", listingDate: "令和7年1月1日", listingKey: "2025-01", category: "E3(新項目)", name: "ベンタナ OptiView CINtec p16 (E6H4)", company: "ロシュ・ダイアグノスティックス株式会社", price: "720点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "720点", hopeTech: "Ｎ００２ １ エストロジェンレセプター", patients: 49686, marketDecided: 3.22, marketHope: 3.22, hta: "対象外", purpose: "組織中のp16 タンパクの検出（子宮頸部上皮内腫瘍（CIN）の診断補助）", techFee: "Ｎ００２ １ 720点", notes: "決定・希望同額。P.14にR6.11.13の訂正通知あり。", isTimeLimited: false, isChallenge: false },
+
+            // R6.11.13 (DEC-R6-1113)
+            { id: "R6-1113-01", decisionId: "DEC-R6-1113", pages: "P.4-8", listingDate: "令和6年12月1日", listingKey: "2024-12", category: "C1(新機能)", name: "ClotTriever 血栓除去システム", company: "ヴォーパル・テクノロジーズ株式会社", price: "1,050,000円", method: "原価計算方式", bonus: "有用性加算 10%", hasBonus: true, hopePrice: "1,938,000円", hopeTech: "有用性加算20%希望 / 外国比0.97", patients: 565, marketDecided: 0, marketHope: 5.91, hta: "非該当", purpose: "重度の急性期症状を呈する深部静脈血栓症の血流再開。", techFee: "Ｋ６１９ ２ 13,100点", notes: "外国比0.53。1手術3本限度。", isTimeLimited: false, isChallenge: false },
+            { id: "R6-1113-02", decisionId: "DEC-R6-1113", pages: "P.9-12", listingDate: "令和6年12月1日", listingKey: "2024-12", category: "C1(新機能)", name: "SENTINEL 脳塞栓保護デバイス", company: "ボストン・サイエンティフィックジャパン株式会社", price: "520,000円", method: "原価計算方式", bonus: "なし", hasBonus: false, hopePrice: "756,000円", hopeTech: "原価計算方式 / 外国比1.49", patients: 30806, marketDecided: 0, marketHope: 12.6, hta: "非該当", purpose: "TAVI時の塞栓物質捕捉用遠位塞栓防止デバイス。", techFee: "Ｋ５５５－２ 経カテーテル弁置換術", notes: "外国比1.02。", isTimeLimited: false, isChallenge: false },
+            { id: "R6-1113-03", decisionId: "DEC-R6-1113", pages: "P.13-16", listingDate: "令和6年12月1日", listingKey: "2024-12", category: "C2(新機能・新技術)", name: "VENOVO 静脈ステントシステム", company: "株式会社メディコン", price: "335,000円", method: "類似機能区分比較方式", bonus: "有用性加算 10%", hasBonus: true, hopePrice: "495,000円", hopeTech: "原価計算方式・有用性加算25%希望 / 外国比1.5", patients: 623, marketDecided: 0, marketHope: 1.98, hta: "非該当", purpose: "症候性腸骨大腿静脈流出障害に対する内腔確保。", techFee: "Ｋ６１９－２ 総腸骨静脈及び股静脈血栓除去術 32,100点", notes: "外国比1.02。1手術2個限度。", isTimeLimited: false, isChallenge: false },
+            { id: "R6-1113-04", decisionId: "DEC-R6-1113", pages: "P.17-19", listingDate: "令和6年12月1日", listingKey: "2024-12", category: "E3(新項目)", name: "AmoyDx FGFR2 Gene Break-apart FISH プローブキット", company: "日本ステリ株式会社", price: "7,824点（訂正後）", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "12,000点", hopeTech: "N002-5 CCR4タンパク・係数120/100希望", patients: 2162, marketDecided: 0, marketHope: 0.87, hta: "対象外", purpose: "がん組織中のFGFR2融合遺伝子の検出（胆道癌CDx）。", techFee: "Ｎ００５－２ ALK融合遺伝子標本作製（係数120/100）", notes: "R6.12.11資料にて7,850点→7,824点へ訂正。", isTimeLimited: false, isChallenge: false },
+            { id: "R6-1113-05", decisionId: "DEC-R6-1113", pages: "P.20-22", listingDate: "令和6年12月1日", listingKey: "2024-12", category: "E3(新項目)", name: "KBM ラインチェックAPAP", company: "コージンバイオ株式会社", price: "1,380点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "1,500点", hopeTech: "D014 47 1,000点・係数150/100希望", patients: 120, marketDecided: 0, marketHope: 0.018, hta: "対象外", purpose: "血清中の抗GM-CSF抗体の検出（自己免疫性肺胞蛋白症の診断補助）。", techFee: "Ｄ０１４ 43 460点×2回分（係数150/100）", notes: "希少疾病等技術料係数150/100。", isTimeLimited: false, isChallenge: false },
+            { id: "R6-1113-06", decisionId: "DEC-R6-1113", pages: "P.23-28", listingDate: "令和6年11月20日", listingKey: "2024-11", category: "PET", name: "アミヴィッド静注", company: "ＰＤＲファーマ株式会社", price: "技術料評価", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "―", hopeTech: "", patients: 68571, marketDecided: 0, marketHope: 0, hta: "対象外", purpose: "アルツハイマー病による軽度認知障害又は認知症が疑われる患者・抗Aβ抗体薬投与後の脳内アミロイドベータプラークの可視化。", techFee: "E101-2 2,600点 / E101-3 3,725点 / E101-4 4,260点", notes: "アミロイドPETイメージング剤。", isTimeLimited: false, isChallenge: false },
+            { id: "R6-1113-07", decisionId: "DEC-R6-1113", pages: "P.29-34", listingDate: "令和6年11月20日", listingKey: "2024-11", category: "PET", name: "ビザミル静注", company: "日本メジフィジックス株式会社", price: "技術料評価", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "―", hopeTech: "", patients: 51527, marketDecided: 0, marketHope: 0, hta: "対象外", purpose: "アルツハイマー病による軽度認知障害又は認知症が疑われる患者・抗Aβ抗体薬投与後の脳内アミロイドベータプラークの可視化。", techFee: "E101-2 2,600点 / E101-3 3,725点 / E101-4 4,260点", notes: "アミロイドPETイメージング剤。", isTimeLimited: false, isChallenge: false },
+
+            // R6.10.9 (DEC-R6-1009)
+            { id: "R6-1009-01", decisionId: "DEC-R6-1009", pages: "P.2-4", listingDate: "令和6年11月1日", listingKey: "2024-11", category: "E3(新項目)", name: "HYDRASHIFT ダラツムマブ", company: "ＳＥＢＩＡ ＪＡＰＡＮ株式会社", price: "776点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "1,940点", hopeTech: "D005 15 造血器腫瘍細胞抗原検査 1,940点希望", patients: 1800, marketDecided: 0, marketHope: 1.75, hta: "対象外", purpose: "血清中IgG，IgA，IgM，L 鎖κ 型及びＬ鎖λ 型の検出", techFee: "Ｄ０１５ 29 388点×2回分 776点", notes: "個別頁ではE3（改良項目）と表記。", isTimeLimited: false, isChallenge: false },
+
+            // R6.9.11 (DEC-R6-0911)
+            { id: "R6-0911-01", decisionId: "DEC-R6-0911", pages: "P.2-4", listingDate: "令和6年10月1日", listingKey: "2024-10", category: "E3(新項目)", name: "エクルーシス試薬 HCV Duo", company: "ロシュ・ダイアグノスティックス株式会社", price: "102点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "120点", hopeTech: "Ｄ０１３ ３(88点) + ２(32点) 合算希望", patients: 12471002, marketDecided: 0, marketHope: 29.9, hta: "対象外", purpose: "血清又は血漿中のC型肝炎ウイルスコア蛋白質(HCVコア抗原)及びC型肝炎ウイルス抗体(抗HCV抗体)の検出", techFee: "Ｄ０１３ ５ 102点", notes: "ECLIA法（定性）。", isTimeLimited: false, isChallenge: false },
+
+            // R6.8.7 (DEC-R6-0807)
+            { id: "R6-0807-01", decisionId: "DEC-R6-0807", pages: "P.2-5", listingDate: "令和6年9月1日", listingKey: "2024-09", category: "C1(新機能)", name: "VARIPULSE パルスフィールドアブレーションカテーテル", company: "ジョンソン・エンド・ジョンソン株式会社", price: "681,000円", method: "類似機能区分比較方式", bonus: "経済性加算 32,000円", hasBonus: true, hopePrice: "670,000円（迅速評価加算時 681,000円）", hopeTech: "改良加算5%＋迅速導入評価希望 / 外国比0.82", patients: 159286, marketDecided: 0, marketHope: 42.2, hta: "非該当", purpose: "薬剤不応性症候性の発作性心房細動の治療（パルスフィールドアブレーション）。", techFee: "K595 40,760点 / 34,370点", notes: "外国比0.84。", isTimeLimited: false, isChallenge: false },
+            { id: "R6-0807-02", decisionId: "DEC-R6-0807", pages: "P.6-9", listingDate: "令和6年9月1日", listingKey: "2024-09", category: "C1(新機能)", name: "PulseSelect PFA Loop カテーテル", company: "日本メドトロニック株式会社", price: "681,000円", method: "類似機能区分比較方式", bonus: "経済性加算 32,000円", hasBonus: true, hopePrice: "796,000円（迅速評価加算時 837,000円）", hopeTech: "有用性加算15%＋迅速導入評価希望 / 外国比0.71", patients: 43952, marketDecided: 0, marketHope: 38.6, hta: "非該当", purpose: "薬剤抵抗性の発作性・持続性心房細動の治療。", techFee: "K595 40,760点 / 34,370点", notes: "外国比0.61。", isTimeLimited: false, isChallenge: false },
+            { id: "R6-0807-03", decisionId: "DEC-R6-0807", pages: "P.10-13", listingDate: "令和6年9月1日", listingKey: "2024-09", category: "C2(新機能・新技術)", name: "ビズノバ", company: "合同会社オーリオンバイオテック・ジャパン", price: "9,464,500円", method: "原価計算方式", bonus: "有用性加算5%・市場性加算(I)10%", hasBonus: true, hopePrice: "11,932,800円", hopeTech: "有用性加算10%・市場性加算(I)10%希望", patients: 960, marketDecided: 0, marketHope: 19.09, hta: "非該当", purpose: "水疱性角膜症に対する成熟分化型培養ヒト角膜内皮細胞移植。", techFee: "Ｋ２５９ 角膜移植術 52,600点", notes: "再生医療等製品。", isTimeLimited: false, isChallenge: false },
+            { id: "R6-0807-04", decisionId: "DEC-R6-0807", pages: "P.14-17", listingDate: "令和6年9月1日", listingKey: "2024-09", category: "C2(新機能・新技術)", name: "弁周囲逆流閉鎖セット", company: "日本ライフライン株式会社", price: "675,400円", method: "原価計算方式", bonus: "有用性加算 5%", hasBonus: true, hopePrice: "849,000円", hopeTech: "131 経皮的心房中隔欠損閉鎖セット・有用性加算10%希望", patients: 290, marketDecided: 0, marketHope: 3.1, hta: "非該当", purpose: "人工弁周囲逆流の欠損孔を経皮的に閉鎖。", techFee: "Ｋ５７４－２ 31,850点 / Ｋ５７４ １ 39,130点", notes: "1手術2個限度。外国比1.00。", isTimeLimited: false, isChallenge: false },
+
+            // R6.7.17 (DEC-R6-0717)
+            { id: "R6-0717-01", decisionId: "DEC-R6-0717", pages: "P.2-4", listingDate: "令和6年8月1日", listingKey: "2024-08", category: "E3(新項目)", name: "プラテリア アスペルギルス IgG 抗体", company: "バイオ・ラッド ラボラトリーズ株式会社", price: "390点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "847点", hopeTech: "Ｄ０１２ 59 抗トリコスポロン・アサヒ抗体 847点希望", patients: 120504, marketDecided: 0, marketHope: 10.27, hta: "対象外", purpose: "血清中のアスペルギルスIgG抗体の検出（アスペルギルス感染の診断の補助）", techFee: "Ｄ０１２ 42 2回分 390点", notes: "ELISA法（定量）。", isTimeLimited: false, isChallenge: false },
+
+            // R6.4.24 (DEC-R6-0424)
+            { id: "R6-0424-01", decisionId: "DEC-R6-0424", pages: "P.2-4", listingDate: "令和6年5月1日", listingKey: "2024-05", category: "E3(新項目)", name: "ベンタナ OptiView CLDN18 (43-14A)", company: "ロシュ・ダイアグノスティックス株式会社", price: "2,700点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "2,700点", hopeTech: "N005-3 PD-L1 タンパク免疫染色（免疫抗体法）病理組織標本作製", patients: 33000, marketDecided: 8.48, marketHope: 8.48, hta: "対象外", purpose: "がん組織中のCLDN18 タンパクの検出（ゾルベツキシマブ（遺伝子組換え）の胃癌患者への適応を判定するための補助に用いる）", techFee: "N005-3 2,700点", notes: "決定・希望同額。", isTimeLimited: false, isChallenge: false },
+
+            // R6.1.26 (DEC-R6-0126)
+            { id: "R6-0126-01", decisionId: "DEC-R6-0126", pages: "P.2-6", listingDate: "令和6年3月1日", listingKey: "2024-03", category: "C1(新機能)", name: "Rist ラディアルアクセス ガイディングカテーテル", company: "日本メドトロニック株式会社", price: "63,200円", method: "原価計算方式", bonus: "なし", hasBonus: false, hopePrice: "96,200円", hopeTech: "132(2)③高度屈曲対応型・改良加算10%希望 / 外国比1.23", patients: 46011, marketDecided: 0, marketHope: 5.5, hta: "非該当", purpose: "本品は、脳血管への機器の挿入に用いるカテーテルである。", techFee: "K178 / K178-2〜5 / K615 3", notes: "外国比0.81（米国除外相加平均）。", isTimeLimited: false, isChallenge: false },
+            { id: "R6-0126-02", decisionId: "DEC-R6-0126", pages: "P.7-10", listingDate: "令和6年3月1日", listingKey: "2024-03", category: "C1(新機能)", name: "シンフォリウム", company: "帝人メディカルテクノロジー株式会社", price: "１㎠当たり 3,640円", method: "原価計算方式", bonus: "先駆加算 10%", hasBonus: true, hopePrice: "1枚 499,000円（1㎠当たり 4,798円）", hopeTech: "有用性加算15%・先駆加算10%希望", patients: 9044, marketDecided: 0, marketHope: 5.1, hta: "非該当", purpose: "先天性心疾患の外科手術における血流の修正、血液流路の確保及び周辺組織の構築・再建に用いる。", techFee: "K580 / K582", notes: "海外販売実績なし。", isTimeLimited: false, isChallenge: false },
+            { id: "R6-0126-03", decisionId: "DEC-R6-0126", pages: "P.11-18", listingDate: "令和6年2月1日", listingKey: "2024-02", category: "C2(新機能・新技術)", name: "Guardant360 CDx がん遺伝子パネル", company: "ガーダントヘルスジャパン株式会社", price: "新規技術料評価（2,500点 / 5,000点）", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "2,500点 / 2,700点 / 5,000点", hopeTech: "D004-2 1 イ/ロ・N005 1希望", patients: 307227, marketDecided: 0, marketHope: 39.2, hta: "対象外", purpose: "固形がん患者を対象とした全血検体の包括的なゲノムプロファイル取得・CDx。", techFee: "D004-2 1 イ(2,500点) / ロ(5,000点)", notes: "既に保険適用された医薬品の適応判定補助のため2月1日収載。", isTimeLimited: false, isChallenge: false },
+
+            // R6.1.26-2 (DEC-R6-0126-2)
+            { id: "R6-0126-2-01", decisionId: "DEC-R6-0126-2", pages: "P.2-4", listingDate: "令和6年2月1日", listingKey: "2024-02", category: "E3(新項目)", name: "ミュータスワコー S2,3PSA・i50", company: "富士フイルム和光純薬株式会社", price: "248点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "281点", hopeTech: "D009 27 プロステートヘルスインデックス（phi） 281点希望", patients: 460001, marketDecided: 0, marketHope: 2.91, hta: "対象外", purpose: "血清中のレクチン反応性による分画比Ｓ２，３ＰＳＡ％の測定（前立腺癌の診断補助）", techFee: "D009 9 124点×2回分 248点", notes: "LBA法（定量）。", isTimeLimited: false, isChallenge: false },
+            { id: "R6-0126-2-02", decisionId: "DEC-R6-0126-2", pages: "P.5-7", listingDate: "令和6年2月1日", listingKey: "2024-02", category: "E3(新項目)", name: "東レ APOA2-iTQ", company: "東レ株式会社", price: "335点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "460点", hopeTech: "D007 63 血管内皮増殖因子（VEGF） 460点希望", patients: 109997, marketDecided: 0, marketHope: 6.45, hta: "対象外", purpose: "血漿中のアポリポ蛋白A2（APOA2）アイソフォームの測定（膵癌の診断の補助）", techFee: "D009 2(99点) + 7(118点×2回分)", notes: "ELISA法（定量）。", isTimeLimited: false, isChallenge: false },
+            { id: "R6-0126-2-03", decisionId: "DEC-R6-0126-2", pages: "P.8-10", listingDate: "令和6年2月1日", listingKey: "2024-02", category: "E3(新項目)", name: "ケミルミ TIMP-1", company: "シーメンスヘルスケア・ダイアグノスティクス株式会社", price: "194点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "194点", hopeTech: "D007-48 オートタキシン 194点", patients: 34800000, marketDecided: 0, marketHope: 4.54, hta: "対象外", purpose: "血清中の組織メタロプロテアーゼ阻害物質１（TIMP-1）の測定（肝臓の線維化進展の診断の補助及び慢性肝疾患患者における病態進展予測）", techFee: "D007-48 194点", notes: "決定・希望同額。", isTimeLimited: false, isChallenge: false },
+
+            // R5.12.22 (DEC-R5-1222)
+            { id: "R5-1222-01", decisionId: "DEC-R5-1222", pages: "P.2-4", listingDate: "令和6年1月1日", listingKey: "2024-01", category: "E3(新項目)", name: "イムニス サイトケラチン18F EIA", company: "株式会社特殊免疫研究所", price: "194点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "460点", hopeTech: "D007-63 血管内皮増殖因子（VEGF）460点希望", patients: 207000, marketDecided: 0, marketHope: 2.0, hta: "対象外", purpose: "血清中のヒトサイトケラチン18フラグメント（CK-18F）濃度の測定(非アルコール性脂肪性肝炎（NASH）診断の補助)", techFee: "D007-48 194点", notes: "酵素免疫測定法（定量）。", isTimeLimited: false, isChallenge: false },
+            { id: "R5-1222-02", decisionId: "DEC-R5-1222", pages: "P.5-7", listingDate: "令和6年1月1日", listingKey: "2024-01", category: "E3(新項目)", name: "ルミパルスプレスト ＰＧＥ－ＭＵＭ", company: "富士レビオ株式会社", price: "187点", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "364点", hopeTech: "D007 57(276点) + D013 3(88点) 合算希望", patients: 219700, marketDecided: 0, marketHope: 1.83, hta: "対象外", purpose: "尿中のプロスタグランジンＥ主要代謝物の測定（潰瘍性大腸炎の病態把握の補助）", techFee: "D001 8(99点) + D013 3(88点)", notes: "CLEIA法（定量）。", isTimeLimited: false, isChallenge: false },
+
+            // R5.11.22 (DEC-R5-1122)
+            { id: "R5-1122-01", decisionId: "DEC-R5-1122", pages: "P.2-6", listingDate: "令和5年12月1日", listingKey: "2023-12", category: "C1(新機能)", name: "松風ブロック PEEK", company: "株式会社 ULTI-Medical", price: "6,150円", method: "原価計算方式", bonus: "なし", hasBonus: false, hopePrice: "8,759円", hopeTech: "原価計算方式", patients: 6072372, marketDecided: 0, marketHope: 4.76, hta: "非該当", purpose: "歯科CAD/CAM装置と併用するPEEK製歯科補綴物作製用ブロック。", techFee: "M015-2 CAD/CAM 冠 1,200点", notes: "海外販売実績なし。", isTimeLimited: false, isChallenge: false },
+            { id: "R5-1122-02", decisionId: "DEC-R5-1122", pages: "P.7-12", listingDate: "令和5年12月1日", listingKey: "2023-12", category: "C2(新機能・新技術)", name: "放射性医薬品自動合成装置 Synthera+", company: "株式会社ＣＭＩ", price: "新規技術料評価", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "新規技術料希望", hopeTech: "E101-2〜E101-5", patients: 0, marketDecided: 0, marketHope: 0, hta: "対象外", purpose: "PET検査用放射性薬剤（[18F]FDG、[18F]FBB）の製造。", techFee: "E101-2 7,500点 / E101-3 8,625点 / E101-4 9,160点 / E101-5 4,000点", notes: "レカネマブ保険適用日にあわせて適用。", isTimeLimited: false, isChallenge: false },
+            { id: "R5-1122-03", decisionId: "DEC-R5-1122", pages: "P.13-16", listingDate: "令和5年12月1日", listingKey: "2023-12", category: "C2(新機能・新技術)", name: "BioBlade レーザシステム（フロンタル／シリンドリカルディフューザー）", company: "楽天メディカル株式会社", price: "229,000円", method: "類似機能区分比較方式", bonus: "なし", hasBonus: false, hopePrice: "類似機能区分比較方式希望", patients: 0, marketDecided: 0, marketHope: 0, hta: "非該当", purpose: "光免疫療法用レーザシステム関連ディフューザー。", techFee: "―", notes: "販売名: BioBlade レーザシステム。", isTimeLimited: false, isChallenge: false },
+            { id: "R5-1122-04", decisionId: "DEC-R5-1122", pages: "P.13-16", listingDate: "令和5年12月1日", listingKey: "2023-12", category: "C2(新機能・新技術)", name: "BioBlade ニードルカテーテル（S1）", company: "楽天メディカル株式会社", price: "1,990円", method: "類似機能区分比較方式", bonus: "なし", hasBonus: false, hopePrice: "類似機能区分比較方式希望", patients: 0, marketDecided: 0, marketHope: 0, hta: "非該当", purpose: "光免疫療法用ニードルカテーテル。", techFee: "―", notes: "販売名: BioBlade ニードルカテーテル。", isTimeLimited: false, isChallenge: false },
+            { id: "R5-1122-05", decisionId: "DEC-R5-1122", pages: "P.13-16", listingDate: "令和5年12月1日", listingKey: "2023-12", category: "C2(新機能・新技術)", name: "BioBlade レーザ", company: "楽天メディカル株式会社", price: "新規技術料評価", method: "技術料評価", bonus: "なし", hasBonus: false, hopePrice: "新規技術料希望", patients: 0, marketDecided: 0, marketHope: 0, hta: "対象外", purpose: "光免疫療法用レーザ装置。", techFee: "―", notes: "特定保険医療材料としては設定せず新規技術料評価。", isTimeLimited: false, isChallenge: false },
+        ];
+
+        // カラム定義（製品名と製販業者名を1列に統合）
+        const COLUMNS = [
+            { key: "category", label: "決定区分", visible: true },
+            { key: "name", label: "製品名 / 製販業者名", visible: true },
+            { key: "method", label: "算定方式", visible: true },
+            { key: "price", label: "決定価格", visible: true },
+            { key: "hopePrice", label: "希望価格", visible: true },
+            { key: "bonus", label: "加算有無・内容", visible: true },
+            { key: "listingDate", label: "収載予定日", visible: false },
+            { key: "marketDecided", label: "市場規模(決定)", visible: false },
+            { key: "marketHope", label: "市場規模(希望)", visible: false },
+            { key: "patients", label: "推定患者数", visible: false },
+            { key: "hta", label: "費用対効果評価", visible: false },
+            { key: "techFee", label: "関連/準用技術料", visible: false },
+        ];
+
+        // フィルター選択肢
+        const CATEGORY_OPTIONS = ["C1(新機能)", "C2(新機能・新技術)", "R(再製造)", "E3(新項目)", "PET", "評価療養"];
+        const METHOD_OPTIONS = ["原価計算方式", "類似機能区分", "技術料のみ"];
+        const BONUS_OPTIONS = ["有用性", "改良", "市場性", "先駆", "迅速", "経済性", "加算なし"];
+
+        const state = {
+            categories: new Set(),
+            methods: new Set(),
+            hopeMethods: new Set(),
+            bonuses: new Set(),
+            hopeBonuses: new Set(),
+            search: "",
+            months: [],
+            minMonthIdx: 0,
+            maxMonthIdx: 0,
+            sortKey: "listingKey",
+            sortDir: "desc",
+        };
+
+        // ユーティリティ
+        function formatMonthLabel(key) {
+            const [y, m] = key.split("-").map(Number);
+            const reiwa = y - 2018;
+            return `R${reiwa}.${m}月`;
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function getCategoryBadgeClass(cat) {
+            if (cat.startsWith("C1")) return "bg-blue-50 text-blue-700 border-blue-200";
+            if (cat.startsWith("C2")) return "bg-indigo-50 text-indigo-700 border-indigo-200";
+            if (cat.startsWith("R")) return "bg-emerald-50 text-emerald-700 border-emerald-200";
+            if (cat.startsWith("E3")) return "bg-amber-50 text-amber-700 border-amber-200";
+            if (cat.startsWith("PET")) return "bg-violet-50 text-violet-700 border-violet-200";
+            if (cat.startsWith("評価療養")) return "bg-teal-50 text-teal-700 border-teal-200";
+            return "bg-slate-50 text-slate-700 border-slate-200";
+        }
+
+        function matchMethod(item, selected) {
+            if (selected.size === 0) return true;
+            for (const opt of selected) {
+                if (opt === "原価計算方式" && item.method.includes("原価計算")) return true;
+                if (opt === "類似機能区分" && item.method.includes("類似機能区分")) return true;
+                if (opt === "技術料のみ" && (item.method.includes("技術料") || item.method.includes("評価療養"))) return true;
+            }
+            return false;
+        }
+
+        function matchBonus(item, selected) {
+            if (selected.size === 0) return true;
+            for (const opt of selected) {
+                if (opt === "加算なし" && !item.hasBonus) return true;
+                if (opt === "有用性" && item.bonus.includes("有用性")) return true;
+                if (opt === "改良" && item.bonus.includes("改良")) return true;
+                if (opt === "市場性" && item.bonus.includes("市場性")) return true;
+                if (opt === "先駆" && item.bonus.includes("先駆")) return true;
+                if (opt === "迅速" && item.bonus.includes("迅速")) return true;
+                if (opt === "経済性" && item.bonus.includes("経済性")) return true;
+            }
+            return false;
+        }
+
+        function matchHopeMethod(item, selected) {
+            if (selected.size === 0) return true;
+            const text = `${item.hopeTech || ""} ${item.hopePrice || ""}`;
+            for (const opt of selected) {
+                if (opt === "原価計算方式" && text.includes("原価計算")) return true;
+                if (opt === "類似機能区分" && (text.includes("類似") || text.includes("別表") || /^\d{3}/.test(text.trim()))) return true;
+                if (opt === "技術料のみ" && (text.includes("技術料") || text.includes("準用") || text.includes("評価療養") || item.category === "E3(新項目)" || item.category === "PET")) return true;
+            }
+            return false;
+        }
+
+        function matchHopeBonus(item, selected) {
+            if (selected.size === 0) return true;
+            const text = `${item.hopeTech || ""} ${item.hopePrice || ""}`;
+            const hasAny = /画期性|有用性|改良|市場性|先駆|迅速|経済性/.test(text);
+            for (const opt of selected) {
+                if (opt === "加算なし" && !hasAny) return true;
+                if (opt === "画期性" && text.includes("画期性")) return true;
+                if (opt === "有用性" && text.includes("有用性")) return true;
+                if (opt === "改良" && text.includes("改良")) return true;
+                if (opt === "市場性" && text.includes("市場性")) return true;
+                if (opt === "先駆" && text.includes("先駆")) return true;
+                if (opt === "迅速" && text.includes("迅速")) return true;
+                if (opt === "経済性" && text.includes("経済性")) return true;
+            }
+            return false;
+        }
+
+        // 日付レンジスライダー初期化（最小月〜最大月までの全連続月を生成し、0件の空白月も可視化）
+        function initDateSlider() {
+            const keys = RECORDS.map(r => r.listingKey).sort();
+            const [startY, startM] = keys[0].split("-").map(Number);
+            const [endY, endM] = keys[keys.length - 1].split("-").map(Number);
+            const allMonths = [];
+            let y = startY, m = startM;
+            while (y < endY || (y === endY && m <= endM)) {
+                allMonths.push(`${y}-${String(m).padStart(2, "0")}`);
+                m++;
+                if (m > 12) { m = 1; y++; }
+            }
+
+            state.months = allMonths;
+            state.minMonthIdx = 0;
+            state.maxMonthIdx = state.months.length - 1;
+
+            const minEl = document.getElementById("rangeMin");
+            const maxEl = document.getElementById("rangeMax");
+            minEl.min = 0; minEl.max = state.maxMonthIdx; minEl.value = 0;
+            maxEl.min = 0; maxEl.max = state.maxMonthIdx; maxEl.value = state.maxMonthIdx;
+
+            const ticksEl = document.getElementById("rangeTicks");
+            const step = Math.max(1, Math.ceil(state.months.length / 7));
+            ticksEl.innerHTML = state.months.map((k, idx) => {
+                const show = idx === 0 || idx === state.months.length - 1 || idx % step === 0;
+                return `<span class="truncate">${show ? formatMonthLabel(k) : ""}</span>`;
+            }).join("");
+
+            renderRangeHistogram();
+            updateSliderUI();
+        }
+
+        // 各月の製品数ミニ棒グラフを描画（0件の月は薄いラインで空白を表現）
+        function renderRangeHistogram() {
+            const counts = state.months.map(k => RECORDS.filter(r => r.listingKey === k).length);
+            const maxCount = Math.max(1, ...counts);
+            const histEl = document.getElementById("rangeHistogram");
+
+            histEl.innerHTML = state.months.map((k, idx) => {
+                const count = counts[idx];
+                const label = `${formatMonthLabel(k)}: ${count}件`;
+                if (count === 0) {
+                    return `
+                        <div class="group relative flex-1 h-full flex items-end justify-center" title="${escapeHtml(label)}">
+                            <div
+                                data-hist-idx="${idx}"
+                                data-zero="true"
+                                class="w-full h-[2px] rounded-full bg-slate-200/80 transition-colors duration-150"
+                            ></div>
+                        </div>
+                    `;
+                }
+                const heightPct = Math.max(10, Math.round((count / maxCount) * 100));
+                return `
+                    <div class="group relative flex-1 h-full flex items-end justify-center" title="${escapeHtml(label)}">
+                        <div
+                            data-hist-idx="${idx}"
+                            data-zero="false"
+                            class="w-full rounded-t-sm transition-colors duration-150 bg-blue-500"
+                            style="height: ${heightPct}%;"
+                        ></div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function updateSliderUI() {
+            const total = Math.max(1, state.months.length - 1);
+            const left = (state.minMonthIdx / total) * 100;
+            const right = (state.maxMonthIdx / total) * 100;
+            const fill = document.getElementById("rangeFill");
+            fill.style.left = `${left}%`;
+            fill.style.width = `${right - left}%`;
+
+            const startLabel = formatMonthLabel(state.months[state.minMonthIdx]);
+            const endLabel = formatMonthLabel(state.months[state.maxMonthIdx]);
+            document.getElementById("rangeLabel").textContent = startLabel === endLabel ? startLabel : `${startLabel} 〜 ${endLabel}`;
+
+            const minKey = state.months[state.minMonthIdx];
+            const maxKey = state.months[state.maxMonthIdx];
+            const inRangeCount = RECORDS.filter(r => r.listingKey >= minKey && r.listingKey <= maxKey).length;
+            const rangeCountEl = document.getElementById("rangeCount");
+            if (rangeCountEl) {
+                rangeCountEl.textContent = `${inRangeCount} / ${RECORDS.length}件`;
+            }
+
+            document.querySelectorAll("#rangeHistogram [data-hist-idx]").forEach(bar => {
+                const idx = Number(bar.dataset.histIdx);
+                const isZero = bar.dataset.zero === "true";
+                const inRange = idx >= state.minMonthIdx && idx <= state.maxMonthIdx;
+                if (isZero) {
+                    bar.classList.toggle("bg-amber-300/80", inRange);
+                    bar.classList.toggle("bg-slate-200/50", !inRange);
+                } else {
+                    bar.classList.toggle("bg-blue-500", inRange);
+                    bar.classList.toggle("hover:bg-blue-600", inRange);
+                    bar.classList.toggle("bg-slate-200", !inRange);
+                    bar.classList.toggle("hover:bg-slate-300", !inRange);
+                }
+            });
+        }
+
+        // 複数選択フィルターチップ描画
+        function renderFilterChips(containerId, options, selectedSet) {
+            const el = document.getElementById(containerId);
+            if (!el) return;
+            el.innerHTML = options.map(opt => {
+                const active = selectedSet.has(opt);
+                const cls = active
+                    ? "bg-blue-600 text-white border-blue-600 shadow-xs"
+                    : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100";
+                return `<button type="button" data-opt="${escapeHtml(opt)}" class="px-2.5 py-1 rounded-lg border text-[11px] font-medium transition ${cls}">${escapeHtml(opt)}</button>`;
+            }).join("");
+
+            el.querySelectorAll("button[data-opt]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const opt = btn.dataset.opt;
+                    if (selectedSet.has(opt)) selectedSet.delete(opt);
+                    else selectedSet.add(opt);
+                    renderFilterChips(containerId, options, selectedSet);
+                    renderTable();
+                });
+            });
+        }
+
+        // カラム表示メニュー
+        function renderColumnMenu() {
+            const el = document.getElementById("colCheckboxes");
+            el.innerHTML = COLUMNS.map((col, idx) => `
+                <label class="flex items-center gap-2 cursor-pointer text-slate-700 hover:text-slate-900">
+                    <input type="checkbox" data-col-idx="${idx}" ${col.visible ? "checked" : ""} class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                    <span>${escapeHtml(col.label)}</span>
+                </label>
+            `).join("");
+
+            el.querySelectorAll("input[type='checkbox']").forEach(cb => {
+                cb.addEventListener("change", () => {
+                    const idx = Number(cb.dataset.colIdx);
+                    COLUMNS[idx].visible = cb.checked;
+                    renderTable();
+                });
+            });
+        }
+
+        // フィルタリング＆ソート
+        function getFilteredRecords() {
+            const minKey = state.months[state.minMonthIdx];
+            const maxKey = state.months[state.maxMonthIdx];
+            const q = state.search.trim().toLowerCase();
+
+            return RECORDS.filter(item => {
+                if (item.listingKey < minKey || item.listingKey > maxKey) return false;
+                if (state.categories.size > 0 && !state.categories.has(item.category)) return false;
+                if (!matchMethod(item, state.methods)) return false;
+                if (!matchHopeMethod(item, state.hopeMethods)) return false;
+                if (!matchBonus(item, state.bonuses)) return false;
+                if (!matchHopeBonus(item, state.hopeBonuses)) return false;
+                if (q) {
+                    const hay = `${item.name} ${item.company} ${item.purpose} ${item.techFee} ${item.notes} ${item.bonus}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            }).sort((a, b) => {
+                const dir = state.sortDir === "asc" ? 1 : -1;
+                const va = a[state.sortKey] ?? "";
+                const vb = b[state.sortKey] ?? "";
+                if (typeof va === "number" && typeof vb === "number") return (va - vb) * dir;
+                return String(va).localeCompare(String(vb), "ja") * dir;
+            });
+        }
+
+        // テーブル描画
+        function renderTable() {
+            const rows = getFilteredRecords();
+            document.getElementById("totalCount").textContent = RECORDS.length;
+            document.getElementById("resultCount").textContent = rows.length;
+
+            const visibleCols = COLUMNS.filter(c => c.visible);
+            const thead = document.getElementById("tableHead");
+            thead.innerHTML = `<tr>${visibleCols.map(col => {
+                const isSorted = state.sortKey === col.key;
+                const arrow = isSorted ? (state.sortDir === "asc" ? " ▲" : " ▼") : "";
+                return `<th data-sort="${col.key}" class="px-3.5 py-2.5 font-semibold whitespace-nowrap cursor-pointer hover:bg-slate-100 select-none">${escapeHtml(col.label)}${arrow}</th>`;
+            }).join("")}</tr>`;
+
+            thead.querySelectorAll("th[data-sort]").forEach(th => {
+                th.addEventListener("click", () => {
+                    const k = th.dataset.sort;
+                    if (state.sortKey === k) state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+                    else { state.sortKey = k; state.sortDir = "asc"; }
+                    renderTable();
+                });
+            });
+
+            const tbody = document.getElementById("tableBody");
+            const emptyState = document.getElementById("emptyState");
+            if (rows.length === 0) {
+                tbody.innerHTML = "";
+                emptyState.classList.remove("hidden");
+                return;
+            }
+            emptyState.classList.add("hidden");
+
+            tbody.innerHTML = rows.map(item => {
+                const dec = DECISIONS[item.decisionId];
+                const cells = visibleCols.map(col => {
+                    switch (col.key) {
+                        case "category":
+                            return `<td class="px-3.5 py-3 whitespace-nowrap"><span class="inline-flex px-2 py-0.5 rounded-md border text-[11px] font-medium ${getCategoryBadgeClass(item.category)}">${escapeHtml(item.category)}</span></td>`;
+                        case "name":
+                            return `<td class="px-3.5 py-2.5 min-w-[240px]">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="font-semibold text-slate-900">${escapeHtml(item.name)}</span>
+                                    ${dec ? `<a href="${dec.url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="${escapeHtml(dec.title)} ${escapeHtml(item.pages)}" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-700 border border-slate-200 text-[10px] font-medium transition">PDF↗</a>` : ""}
+                                </div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(item.company || "―")}</div>
+                            </td>`;
+                        case "marketDecided":
+                        case "marketHope":
+                            return `<td class="px-3.5 py-3 whitespace-nowrap tabular-nums">${item[col.key] > 0 ? `${item[col.key]}億円` : "―"}</td>`;
+                        case "patients":
+                            return `<td class="px-3.5 py-3 whitespace-nowrap tabular-nums">${item.patients > 0 ? `${item.patients.toLocaleString()}人` : "―"}</td>`;
+                        case "bonus":
+                            return `<td class="px-3.5 py-3 whitespace-nowrap">${
+                                item.hasBonus
+                                    ? `<span class="inline-flex px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-medium">${escapeHtml(item.bonus)}</span>`
+                                    : `<span class="text-slate-400">なし</span>`
+                            }</td>`;
+                        case "price":
+                            return `<td class="px-3.5 py-3 whitespace-nowrap font-semibold text-slate-900 tabular-nums">${escapeHtml(item.price || "―")}</td>`;
+                        case "hopePrice":
+                            return `<td class="px-3.5 py-3 whitespace-nowrap font-medium text-slate-700 tabular-nums">${escapeHtml(item.hopePrice || "―")}</td>`;
+                        default:
+                            return `<td class="px-3.5 py-3 whitespace-nowrap text-slate-700">${escapeHtml(item[col.key] || "―")}</td>`;
+                    }
+                }).join("");
+                return `<tr data-id="${item.id}" class="hover:bg-blue-50/40 cursor-pointer transition">${cells}</tr>`;
+            }).join("");
+
+            tbody.querySelectorAll("tr[data-id]").forEach(tr => {
+                tr.addEventListener("click", () => openModal(tr.dataset.id));
+            });
+        }
+
+        // 詳細モーダル
+        function openModal(id) {
+            const item = RECORDS.find(r => r.id === id);
+            if (!item) return;
+            const dec = DECISIONS[item.decisionId];
+
+            document.getElementById("modalBadges").innerHTML = `
+                <span class="px-2 py-0.5 rounded-md border text-[11px] font-medium ${getCategoryBadgeClass(item.category)}">${escapeHtml(item.category)}</span>
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px]">収載予定: ${escapeHtml(item.listingDate)}</span>
+                ${item.isTimeLimited ? `<span class="px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200 text-[11px]">期間限定</span>` : ""}
+                ${item.isChallenge ? `<span class="px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 border border-teal-200 text-[11px]">チャレンジ申請</span>` : ""}
+            `;
+            document.getElementById("modalTitle").textContent = item.name;
+            document.getElementById("modalCompany").textContent = item.company;
+
+            document.getElementById("modalBody").innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-100">
+                        <div class="text-[11px] text-blue-600 font-semibold">決定価格 / 算定方式</div>
+                        <div class="text-sm font-bold text-slate-900 mt-1">${escapeHtml(item.price)}</div>
+                        <div class="text-[11px] text-slate-600 mt-0.5">${escapeHtml(item.method)} / 加算: ${escapeHtml(item.bonus)}</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="text-[11px] text-slate-500 font-semibold">企業希望価格 / 内容</div>
+                        <div class="text-sm font-bold text-slate-900 mt-1">${escapeHtml(item.hopePrice)}</div>
+                        <div class="text-[11px] text-slate-600 mt-0.5">${escapeHtml(item.hopeTech || "―")}</div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-slate-700">
+                    <div class="p-3 rounded-xl border border-slate-100 bg-white">
+                        <div class="text-[10px] text-slate-400">市場規模(決定)</div>
+                        <div class="font-semibold mt-0.5">${item.marketDecided > 0 ? `${item.marketDecided}億円` : "―"}</div>
+                    </div>
+                    <div class="p-3 rounded-xl border border-slate-100 bg-white">
+                        <div class="text-[10px] text-slate-400">市場規模(希望)</div>
+                        <div class="font-semibold mt-0.5">${item.marketHope > 0 ? `${item.marketHope}億円` : "―"}</div>
+                    </div>
+                    <div class="p-3 rounded-xl border border-slate-100 bg-white">
+                        <div class="text-[10px] text-slate-400">推定適用患者数</div>
+                        <div class="font-semibold mt-0.5">${item.patients > 0 ? `${item.patients.toLocaleString()}人` : "―"}</div>
+                    </div>
+                </div>
+                <div class="space-y-2 border-t border-slate-100 pt-3">
+                    <div><span class="font-semibold text-slate-700">主な使用目的：</span><span class="text-slate-600">${escapeHtml(item.purpose)}</span></div>
+                    <div><span class="font-semibold text-slate-700">関連・準用技術料：</span><span class="text-slate-600">${escapeHtml(item.techFee)}</span></div>
+                    <div><span class="font-semibold text-slate-700">費用対効果評価：</span><span class="text-slate-600">${escapeHtml(item.hta)}</span></div>
+                    <div><span class="font-semibold text-slate-700">特記事項：</span><span class="text-slate-600">${escapeHtml(item.notes)}</span></div>
+                </div>
+                ${dec ? `
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-slate-500">出典：${escapeHtml(dec.title)}（${escapeHtml(item.pages)}）</span>
+                    <a href="${dec.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 transition">
+                        決定案PDFを開く ↗
+                    </a>
+                </div>` : ""}
+            `;
+            document.getElementById("detailModal").classList.remove("hidden");
+        }
+
+        // CSV出力
+        function exportCsv() {
+            const rows = getFilteredRecords();
+            const visibleCols = COLUMNS.filter(c => c.visible);
+            const header = [...visibleCols.map(c => c.label), "決定案PDF URL"];
+            const csvLines = [
+                header.join(","),
+                ...rows.map(item => {
+                    const dec = DECISIONS[item.decisionId];
+                    const vals = visibleCols.map(c => `"${String(item[c.key] ?? "").replace(/"/g, '""')}"`);
+                    vals.push(`"${dec ? dec.url : ""}"`);
+                    return vals.join(",");
+                })
+            ];
+            const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "chuikyo_database.csv";
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // イベント初期化
+        window.addEventListener("DOMContentLoaded", () => {
+            initDateSlider();
+            renderFilterChips("filterCategory", CATEGORY_OPTIONS, state.categories);
+            renderFilterChips("filterMethod", METHOD_OPTIONS, state.methods);
+            renderFilterChips("filterHopeMethod", METHOD_OPTIONS, state.hopeMethods);
+            renderFilterChips("filterBonus", BONUS_OPTIONS, state.bonuses);
+            renderFilterChips("filterHopeBonus", ["画期性", ...BONUS_OPTIONS], state.hopeBonuses);
+            renderColumnMenu();
+            renderTable();
+
+            const minEl = document.getElementById("rangeMin");
+            const maxEl = document.getElementById("rangeMax");
+            minEl.addEventListener("input", () => {
+                let v = Number(minEl.value);
+                if (v > state.maxMonthIdx) { v = state.maxMonthIdx; minEl.value = v; }
+                state.minMonthIdx = v;
+                updateSliderUI();
+                renderTable();
+            });
+            maxEl.addEventListener("input", () => {
+                let v = Number(maxEl.value);
+                if (v < state.minMonthIdx) { v = state.minMonthIdx; maxEl.value = v; }
+                state.maxMonthIdx = v;
+                updateSliderUI();
+                renderTable();
+            });
+
+            document.getElementById("searchInput").addEventListener("input", (e) => {
+                state.search = e.target.value;
+                renderTable();
+            });
+
+            document.querySelectorAll("button[data-clear]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const t = btn.dataset.clear;
+                    if (t === "category") { state.categories.clear(); renderFilterChips("filterCategory", CATEGORY_OPTIONS, state.categories); }
+                    if (t === "method") { state.methods.clear(); renderFilterChips("filterMethod", METHOD_OPTIONS, state.methods); }
+                    if (t === "hopeMethod") { state.hopeMethods.clear(); renderFilterChips("filterHopeMethod", METHOD_OPTIONS, state.hopeMethods); }
+                    if (t === "bonus") { state.bonuses.clear(); renderFilterChips("filterBonus", BONUS_OPTIONS, state.bonuses); }
+                    if (t === "hopeBonus") { state.hopeBonuses.clear(); renderFilterChips("filterHopeBonus", ["画期性", ...BONUS_OPTIONS], state.hopeBonuses); }
+                    renderTable();
+                });
+            });
+
+            document.getElementById("resetAllBtn").addEventListener("click", () => {
+                state.categories.clear();
+                state.methods.clear();
+                state.hopeMethods.clear();
+                state.bonuses.clear();
+                state.hopeBonuses.clear();
+                state.search = "";
+                document.getElementById("searchInput").value = "";
+                initDateSlider();
+                renderFilterChips("filterCategory", CATEGORY_OPTIONS, state.categories);
+                renderFilterChips("filterMethod", METHOD_OPTIONS, state.methods);
+                renderFilterChips("filterHopeMethod", METHOD_OPTIONS, state.hopeMethods);
+                renderFilterChips("filterBonus", BONUS_OPTIONS, state.bonuses);
+                renderFilterChips("filterHopeBonus", ["画期性", ...BONUS_OPTIONS], state.hopeBonuses);
+                renderTable();
+            });
+
+            const colBtn = document.getElementById("colToggleBtn");
+            const colMenu = document.getElementById("colMenu");
+            colBtn.addEventListener("click", (e) => { e.stopPropagation(); colMenu.classList.toggle("hidden"); });
+            document.addEventListener("click", (e) => {
+                if (!colMenu.contains(e.target) && e.target !== colBtn) colMenu.classList.add("hidden");
+            });
+
+            document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+            document.getElementById("closeModalBtn").addEventListener("click", () => document.getElementById("detailModal").classList.add("hidden"));
+            document.getElementById("detailModal").addEventListener("click", (e) => {
+                if (e.target.id === "detailModal") document.getElementById("detailModal").classList.add("hidden");
+            });
+        });
+    </script>
+</body>
+</html>
