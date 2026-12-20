@@ -151,7 +151,12 @@
                             <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
                             </svg>
-                            <input id="searchInput" type="text" placeholder="製品名・製販業者名・使用目的・技術料..." class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500">
+                            <input id="searchInput" type="text" placeholder="製品名・製販業者名・使用目的・技術料..." class="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500">
+                            <button id="clearSearchBtn" type="button" title="キーワードをクリア" class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                                </svg>
+                            </button>
                         </div>
                         <button id="resetAllBtn" type="button" class="px-3 py-2 text-xs font-medium rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 whitespace-nowrap transition">
                             全解除
@@ -390,7 +395,10 @@
             { id: "R8-0805-03", decisionId: "DEC-R8-0805", pages: "P.10-13", listingDate: "令和8年9月1日", listingKey: "2026-09", category: "C1(新機能)", name: "アントラー胆管ステント（カバーあり/なし）", company: "SB カワスミ株式会社", price: "345,000円 / 340,000円", method: "原価計算方式", bonus: "なし", hasBonus: false, hopePrice: "455,000円 / 451,000円", hopeTech: "原価計算方式", patients: 2743, marketDecided: 3.43, marketHope: 4.52, hta: "非該当", purpose: "肝門部胆管悪性狭窄・閉塞用Y字型ステント。", techFee: "K688 11,540点", notes: "海外販売実績なし。", isTimeLimited: false, isChallenge: false, fapDecided: null, fapHope: null, fapAvgPrice: "―", fapHopeAvgPrice: "―", fapCountryPrices: "海外販売実績なし" },
             // DEC-R8-0722 (R8.7.22)
             { id: "R8-0722-01", decisionId: "DEC-R8-0722", pages: "P.2-5", listingDate: "令和8年9月1日", listingKey: "2026-09", category: "C1(新機能)", name: "エドワーズ サピエン 3（チャレンジ申請）", company: "エドワーズライフサイエンス合同会社", price: "4,730,000円（期限付4,940,000円）", method: "類似機能区分比較方式", bonus: "有用性加算 5%", hasBonus: true, hopePrice: "4,730,000円 / 4,950,000円", hopeTech: "改良加算(へ)5%希望", patients: 243434, marketDecided: 806.0, marketHope: 808.0, hta: "H1", purpose: "TAVI用バルーン拡張型人工心臓弁（チャレンジ申請評価）。", techFee: "K555-2 39,060点", notes: "外国比 決0.90（期限付0.94）。", isTimeLimited: true, isChallenge: true, fapDecided: "0.90", fapHope: "0.94", fapAvgPrice: "5,268,321円", fapHopeAvgPrice: "5,268,321円", fapCountryPrices: "米 34,000ドル(5,168,000円) / 英 33,240ポンド(6,448,560円) / 独 33,116ユーロ(5,431,024円) / 豪 40,500ドル(4,025,700円)" },
-            { id: "R8-0722-02", decisionId: "DEC-R8-0722", pages: "P.6-14", listingDate: "令和8年9月1日", listingKey: "2026-09", category: "C1(新機能)", name: "Cobalt MRI ICD / CRT-D シリーズ（iATP）", company: "日本メドトロニック株式会社", price: "2,720,000〜4,960,000円", method: "類似機能区分比較方式", bonus: "有用性加算 5%", hasBonus: true, hopePrice: "2,860,000〜5,170,000円", hopeTech: "有用性加算10%希望", patients: 10720, marketDecided: 191.35, marketHope: 200.4, hta: "H2", purpose: "iATP機能搭載ICD・CRT-D（チャレンジ申請評価）。", techFee: "K599 / K599-3", notes: "外国比 0.46〜0.74。", isTimeLimited: false, isChallenge: true, fapDecided: "0.46", fapHope: "0.49", fapAvgPrice: "6,142,363円", fapHopeAvgPrice: "6,142,363円", fapCountryPrices: "DR MRI 米 41,000ドル / 英 36,000ポンド / 独 41,000ユーロ / 仏 45,100ユーロ / 豪 36,940ドル" },
+            { id: "R8-0722-02-1", decisionId: "DEC-R8-0722", pages: "P.6-14", listingDate: "令和8年9月1日", listingKey: "2026-09", category: "C1(新機能)", name: "Cobalt XT VR MRI（iATP）", company: "日本メドトロニック株式会社", price: "2,720,000円", method: "類似機能区分比較方式", bonus: "有用性加算 5%", hasBonus: true, hopePrice: "2,860,000円", hopeTech: "有用性加算10%希望", patients: 578, marketDecided: 8.3, marketHope: 8.7, hta: "非該当", purpose: "iATP機能搭載ICD（シングルチャンバ・チャレンジ申請評価）。", techFee: "K599 2 31,510点 / K599-2 7,200点", notes: "外国比 決0.46 / 希0.49。", isTimeLimited: false, isChallenge: true, fapDecided: "0.46", fapHope: "0.49", fapAvgPrice: "5,888,452円", fapHopeAvgPrice: "5,888,452円", fapCountryPrices: "米 40,000ドル / 英 35,000ポンド / 独 39,000ユーロ / 仏 42,900ユーロ / 豪 34,443ドル" },
+            { id: "R8-0722-02-2", decisionId: "DEC-R8-0722", pages: "P.6-14", listingDate: "令和8年9月1日", listingKey: "2026-09", category: "C1(新機能)", name: "Cobalt XT DR MRI（iATP）", company: "日本メドトロニック株式会社", price: "2,800,000円", method: "類似機能区分比較方式", bonus: "有用性加算 5%", hasBonus: true, hopePrice: "2,940,000円", hopeTech: "有用性加算10%希望", patients: 6258, marketDecided: 81.8, marketHope: 85.9, hta: "H2", purpose: "iATP機能搭載ICD（デュアルチャンバ・チャレンジ申請評価）。", techFee: "K599 2 31,510点 / K599-2 7,200点", notes: "外国比 決0.46 / 希0.48。", isTimeLimited: false, isChallenge: true, fapDecided: "0.46", fapHope: "0.48", fapAvgPrice: "6,142,363円", fapHopeAvgPrice: "6,142,363円", fapCountryPrices: "米 41,000ドル / 英 36,000ポンド / 独 41,000ユーロ / 仏 45,100ユーロ / 豪 36,940ドル" },
+            { id: "R8-0722-02-3", decisionId: "DEC-R8-0722", pages: "P.6-14", listingDate: "令和8年9月1日", listingKey: "2026-09", category: "C1(新機能)", name: "Cobalt XT HF CRT-D MRI（iATP）", company: "日本メドトロニック株式会社", price: "4,550,000円", method: "類似機能区分比較方式", bonus: "有用性加算 5%", hasBonus: true, hopePrice: "4,810,000円", hopeTech: "有用性加算10%希望", patients: 323, marketDecided: 9.05, marketHope: 9.6, hta: "非該当", purpose: "iATP機能搭載CRT-D（単極/双極用・チャレンジ申請評価）。", techFee: "K599-3 2 35,200点 / K599-4 7,200点", notes: "外国比 決0.68 / 希0.72。", isTimeLimited: false, isChallenge: true, fapDecided: "0.68", fapHope: "0.72", fapAvgPrice: "6,653,885円", fapHopeAvgPrice: "6,653,885円", fapCountryPrices: "米 56,600ドル / 英 37,000ポンド / 独仏 42,000ユーロ / 豪 40,727ドル" },
+            { id: "R8-0722-02-4", decisionId: "DEC-R8-0722", pages: "P.6-14", listingDate: "令和8年9月1日", listingKey: "2026-09", category: "C1(新機能)", name: "Cobalt XT HF Quad CRT-D MRI（iATP）", company: "日本メドトロニック株式会社", price: "4,960,000円", method: "類似機能区分比較方式", bonus: "有用性加算 5%", hasBonus: true, hopePrice: "5,170,000円", hopeTech: "有用性加算10%希望", patients: 3561, marketDecided: 92.2, marketHope: 96.1, hta: "H2", purpose: "iATP機能搭載CRT-D（4極用・チャレンジ申請評価）。", techFee: "K599-3 2 35,200点 / K599-4 7,200点", notes: "外国比 決0.74 / 希0.77。", isTimeLimited: false, isChallenge: true, fapDecided: "0.74", fapHope: "0.77", fapAvgPrice: "6,722,885円", fapHopeAvgPrice: "6,722,885円", fapCountryPrices: "米 58,900ドル / 英 37,000ポンド / 独仏 42,000ユーロ / 豪 40,727ドル" },
             { id: "R8-0722-03", decisionId: "DEC-R8-0722", pages: "P.15-18", listingDate: "令和8年9月1日", listingKey: "2026-09", category: "C1(新機能)", name: "オスピカ TMA", company: "平和物産株式会社", price: "79,600円", method: "原価計算方式", bonus: "なし", hasBonus: false, hopePrice: "83,400円", hopeTech: "原価計算方式", patients: 50765, marketDecided: 19.1, marketHope: 20.0, hta: "非該当", purpose: "除細動機能付き体外式ペースメーカ用心臓植込ワイヤー。", techFee: "J047-2 3,500点 / K596 3,770点", notes: "外国比 決0.96 / 希1.01。", isTimeLimited: false, isChallenge: false, fapDecided: "0.96", fapHope: "1.01", fapAvgPrice: "82,834円", fapHopeAvgPrice: "82,834円", fapCountryPrices: "独 499ユーロ(82,834円)" },
             { id: "R8-0722-04", decisionId: "DEC-R8-0722", pages: "P.19-22", listingDate: "令和8年9月1日", listingKey: "2026-09", category: "C1(新機能)", name: "デュアルビュー", company: "テルモ株式会社", price: "132,000円", method: "類似機能区分比較方式", bonus: "なし", hasBonus: false, hopePrice: "132,000円", hopeTech: "149 血管内光断層撮影用カテーテル", patients: 31000, marketDecided: 15.9, marketHope: 15.9, hta: "非該当", purpose: "OCT・IVUS同時取得冠動脈イメージングカテーテル。", techFee: "D206 注3 400点加算", notes: "外国比 ―。", isTimeLimited: false, isChallenge: false, fapDecided: null, fapHope: null, fapAvgPrice: "―", fapHopeAvgPrice: "―", fapCountryPrices: "―" },
             // DEC-R8-0624 (R8.6.24)
@@ -598,23 +606,177 @@
                 ? `決 ${avgPrice} / 希 ${hopeAvgPrice}`
                 : avgPrice;
 
-            const countryPrices = item.fapCountryPrices ?? "―";
-            return { decidedRatio, hopeRatio, display, avgDisplay, countryPrices };
+            return {
+                display,
+                avgDisplay,
+                decidedRatio,
+                hopeRatio,
+            };
         }
 
-        function getPdfUrlWithPage(item) {
-            const dec = DECISIONS[item.decisionId];
-            if (!dec || !dec.url) return null;
-            const match = String(item.pages || "").match(/P\.?\s*(\d+)/i);
-            return match ? `${dec.url}#page=${match[1]}` : dec.url;
-        }
+        // 正規化メタデータ（normalized_records_3.json より反映）
+        const NORMALIZED_META = [
+            { decisionId: "DEC-R8-1209", productName: "エピシル口腔用液", variantName: "mL 当たり", reimbursementPrice: 766, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: null, disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: "０３３", simCatName: "口腔粘膜保護材", simCatPrice: null, fxPeriod: null, fxRates: null, hasHta: false, htaClass: null, predictionYear: "10 年度", usedPatients: 91798 },
+            { decisionId: "DEC-R8-1209", productName: "気管支用止血バルーン", variantName: "カフ付き/カフ無し", reimbursementPrice: 14000, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: "a. 主に機能自体で直接的な工夫がなされている（1p） / 専門組織が認める（1p） / 合計２ポイントで 10％（１ポイント５％換算）", disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: "027", simCatName: "気管内チューブ", simCatPrice: 569, fxPeriod: null, fxRates: null, hasHta: false, htaClass: null, predictionYear: "10年度", usedPatients: 3171 },
+            { decisionId: "DEC-R8-1209", productName: "OncoGuide PlasmaSeq オンコパネル システム", variantName: null, reimbursementPrice: null, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: null, disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: null, simCatName: null, simCatPrice: null, fxPeriod: null, fxRates: null, hasHta: null, htaClass: null, predictionYear: "初年度", usedPatients: 3023 },
+            { decisionId: "DEC-R8-1209", productName: "オプチューンパクス", variantName: "小型/大型", reimbursementPrice: 49000, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: null, disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: "195", simCatName: "体表面用電場電極", simCatPrice: 35900, fxPeriod: "2025年10月～2026年9月", fxRates: { USD: 156, GBP: 209, EUR: 181, AUD: 106.5 }, hasHta: false, htaClass: null, predictionYear: "初年度", usedPatients: 415 },
+            { decisionId: "DEC-R8-1111", productName: "ヴァーテ", variantName: "g当たり", reimbursementPrice: 14600, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: null, disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: "078", simCatName: "人工骨", simCatPrice: 14600, fxPeriod: null, fxRates: null, hasHta: false, htaClass: null, predictionYear: "10 年度", usedPatients: 75960 },
+            { decisionId: "DEC-R8-1111", productName: "エドワーズ サピエン 3", variantName: "Ultra RESILIA システム", reimbursementPrice: 4730000, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: null, disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: "令和10年5月31日", remanufacturingCoefficient: null, simCatCode: "182", simCatName: "経カテーテル", simCatPrice: 4730000, fxPeriod: null, fxRates: null, hasHta: true, htaClass: "評価中", predictionYear: "10 年度", usedPatients: 15896 },
+            { decisionId: "DEC-R8-1111", productName: "ベレッツァ チタン", variantName: null, reimbursementPrice: 4035, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: null, disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: null, simCatName: null, simCatPrice: null, fxPeriod: null, fxRates: null, hasHta: false, htaClass: null, predictionYear: "初年度", usedPatients: 70100 },
+            { decisionId: "DEC-R8-1028", productName: "PleurX ドレナージカテーテル", variantName: "カテーテル/吸引システム", reimbursementPrice: 53600, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: "（ロ）(1p)×(2p) 合計2pで10％希望", disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: null, simCatName: null, simCatPrice: null, fxPeriod: "2025年6月～2026年5月", fxRates: { USD: 151, GBP: 202, EUR: 175, AUD: 99.9 }, hasHta: false, htaClass: null, predictionYear: "10 年度", usedPatients: 4755 },
+            { decisionId: "DEC-R8-0916", productName: "シーエスバリア", variantName: "g当たり", reimbursementPrice: 34100, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: "ａ 主に機能自体で直接的な工夫がなされている（1p） / ａ 手術時間の短縮などによる従来の関係者に対する貢献（1p） / 合計2pで10％希望", disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: "100", simCatName: "合成吸収性癒着防止材", simCatPrice: 7260, fxPeriod: null, fxRates: null, hasHta: false, htaClass: null, predictionYear: "初年度", usedPatients: 41000 },
+            { decisionId: "DEC-R8-0916", productName: "滅菌済み頭蓋内電極", variantName: "細径深部電極/アンカーボルト", reimbursementPrice: 107000, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: "合計2p(10%)・1p(5%)希望", disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: null, simCatName: null, simCatPrice: null, fxPeriod: "令和7年5月～令和8年4月", fxRates: { USD: 150, EUR: 173, AUD: 98.4 }, hasHta: false, htaClass: null, predictionYear: "10 年度", usedPatients: 153 },
+            { decisionId: "DEC-R8-0916", productName: "PTeye システム", variantName: null, reimbursementPrice: null, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: "合計2pで10％希望（開示度踏まえ係数0.2）", disclosureRate: null, bonusCoefficient: 0.2, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: null, simCatName: null, simCatPrice: null, fxPeriod: "令和7年5月～令和8年4月", fxRates: { USD: 150, GBP: 201, EUR: 173, AUD: 98.4 }, hasHta: null, htaClass: null, predictionYear: "10 年度", usedPatients: 5132 },
+            { decisionId: "DEC-R8-0916", productName: "セルーション セルセラピーキット SUI", variantName: null, reimbursementPrice: 860000, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: null, disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: null, simCatName: null, simCatPrice: null, fxPeriod: null, fxRates: null, hasHta: false, htaClass: null, predictionYear: "10 年度", usedPatients: 345 },
+            { decisionId: "DEC-R8-0805", productName: "ＢＤ アビテン フロアブル", variantName: null, reimbursementPrice: 48700, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: "（ホ）(1p) / （チ）(1p) 合計2pで10％（開示度50%未満→係数0.2）", disclosureRate: "50％未満", bonusCoefficient: 0.2, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: null, simCatName: null, simCatPrice: null, fxPeriod: "2025年5月～2026年4月", fxRates: { USD: 150 }, hasHta: false, htaClass: null, predictionYear: "10 年度", usedPatients: 13353 },
+            { decisionId: "DEC-R8-0805", productName: "サージセル・アブソーバブル・ヘモスタットＭＤ", variantName: "標準型/織布型", reimbursementPrice: 12600, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: null, disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: "151", simCatName: "デンプン由来吸収性局所止血材", simCatPrice: 48, fxPeriod: "2025年5月～2026年4月", fxRates: { USD: 150, GBP: 201, EUR: 173, AUD: 98.4 }, hasHta: false, htaClass: null, predictionYear: "初年度", usedPatients: 2000 },
+            { decisionId: "DEC-R8-0722", productName: "エドワーズ サピエン 3", variantName: "チャレンジ申請", reimbursementPrice: 4730000, isMedicalTechEvaluation: false, isChallenge: true, bonusPointsDetail: "（ロ）(1p)×(1p) 合計1pで5％", disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: "令和10年5月31日", remanufacturingCoefficient: null, simCatCode: "182", simCatName: "経カテーテル人工生体弁", simCatPrice: 4510000, fxPeriod: "2024年6月～2025年5月", fxRates: { USD: 152, GBP: 194, EUR: 164, AUD: 99.4 }, hasHta: true, htaClass: "H1 区分", predictionYear: "6年度", usedPatients: 17037 },
+            { decisionId: "DEC-R8-0722", productName: "Cobalt MRI ICD", variantName: "iATP", reimbursementPrice: 2720000, isMedicalTechEvaluation: false, isChallenge: true, bonusPointsDetail: "a.(1p)×b.(1p) 合計1pで5％", disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: "144", simCatName: "両室ペーシング機能付き植込型除細動器", simCatPrice: 4350000, fxPeriod: "2024年9月～2025年8月", fxRates: { USD: 150, GBP: 193, EUR: 163, AUD: 96.9 }, hasHta: true, htaClass: "H2 区分", predictionYear: "2年度/4年度", usedPatients: 306 },
+            { decisionId: "DEC-R8-0513", productName: "コクレアインプラント Nexa", variantName: null, reimbursementPrice: 1690000, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: "b.(1p) 合計1pで5％", disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: "090", simCatName: "人工内耳用材料", simCatPrice: 1650000, fxPeriod: "2024年11月～2025年10月", fxRates: { USD: 149, GBP: 194, EUR: 164, AUD: 96 }, hasHta: false, htaClass: null, predictionYear: "10 年度", usedPatients: 1441 },
+            { decisionId: "DEC-R8-0513", productName: "ゴア VIATORR TIPS", variantName: null, reimbursementPrice: 792000, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: "（ハ）合計2pで10％（開示度50%未満→係数0.2）", disclosureRate: "50％未満", bonusCoefficient: 0.2, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: null, simCatName: null, simCatPrice: null, fxPeriod: "2024年11月～2025年10月", fxRates: { USD: 149, GBP: 194, EUR: 164, AUD: 96 }, hasHta: false, htaClass: null, predictionYear: "10 年度", usedPatients: 1611 },
+            { decisionId: "DEC-R8-0513", productName: "サスメド 不眠障害用アプリ Medcle", variantName: null, reimbursementPrice: 24100, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: "（ハ）合計1pで5％", disclosureRate: null, bonusCoefficient: 1.0, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: null, simCatName: null, simCatPrice: null, fxPeriod: null, fxRates: null, hasHta: false, htaClass: null, predictionYear: "初年度", usedPatients: 19677 },
+            { decisionId: "DEC-R8-0513", productName: "ENDEAVORRIDE", variantName: null, reimbursementPrice: 14500, isMedicalTechEvaluation: true, isChallenge: false, bonusPointsDetail: "（ハ）合計1pで5％", disclosureRate: null, bonusCoefficient: 1.0, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: null, simCatName: null, simCatPrice: null, fxPeriod: null, fxRates: null, hasHta: false, htaClass: null, predictionYear: "初年度", usedPatients: 73288 },
+            { decisionId: "DEC-R8-0513", productName: "ＫＺＲ－ＣＡＤ ファイバーブロック シンボー", variantName: null, reimbursementPrice: 11700, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: null, disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: "065", simCatName: "歯冠用高強度硬質レジン", simCatPrice: 1970, fxPeriod: null, fxRates: null, hasHta: false, htaClass: null, predictionYear: "10 年度", usedPatients: 30752 },
+            { decisionId: "DEC-R8-0123", productName: "Paradise システム", variantName: null, reimbursementPrice: 694000, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: "（ハ）(1p) / d.(1p) 合計2pで10％（係数0.2）", disclosureRate: null, bonusCoefficient: 0.2, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: null, simCatName: null, simCatPrice: null, fxPeriod: "2024年9月～2025年8月", fxRates: { USD: 150, GBP: 193, EUR: 163 }, hasHta: false, htaClass: null, predictionYear: "初年度", usedPatients: 2312 },
+            { decisionId: "DEC-R8-0123", productName: "Symplicity Spyral", variantName: null, reimbursementPrice: 1410000, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: "（ハ）(1p) / d.(1p) 合計2pで10％（係数0.2）", disclosureRate: null, bonusCoefficient: 0.2, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: null, simCatName: null, simCatPrice: null, fxPeriod: "令和6年10月～令和7年9月", fxRates: { USD: 149, GBP: 193, EUR: 163, AUD: 96.1 }, hasHta: false, htaClass: null, predictionYear: "10 年度", usedPatients: 597 },
+            { decisionId: "DEC-R8-0123", productName: "オプチューンルア", variantName: "小型/大型", reimbursementPrice: 48800, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: "有用性加算（ハ）合計2pで10％", disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: "195", simCatName: "体表面用電場電極", simCatPrice: 35900, fxPeriod: "2024年9月～2025年8月", fxRates: { USD: 150, GBP: 193, EUR: 163, AUD: 96.9 }, hasHta: false, htaClass: null, predictionYear: "初年度", usedPatients: 142 },
+            { decisionId: "DEC-R8-0123", productName: "再製造心腔内超音波カテーテルＡＳ", variantName: null, reimbursementPrice: 229000, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: null, disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: 0.7, simCatCode: "168", simCatName: "心腔内超音波プローブ", simCatPrice: 327000, fxPeriod: "2024年9月～2025年8月", fxRates: { USD: 150 }, hasHta: false, htaClass: null, predictionYear: "10 年度", usedPatients: 11039 },
+            { decisionId: "DEC-R7-1217", productName: "Sphere-9 カテーテル", variantName: null, reimbursementPrice: 883000, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: "b.(1p) 5％希望 / 経済性加算201,500円", disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: "123", simCatName: "経皮的カテーテル心筋焼灼術用カテーテル", simCatPrice: 681000, fxPeriod: "令和5年9月～令和6年8月", fxRates: { USD: 150, GBP: 193, EUR: 163, AUD: 96.9 }, hasHta: false, htaClass: null, predictionYear: "10 年度", usedPatients: 5047 },
+            { decisionId: "DEC-R7-1217", productName: "カンシャス", variantName: null, reimbursementPrice: 192000, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: "改良加算（ハ）（ホ）合計2pで10％", disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: "133", simCatName: "血管内手術用カテーテル", simCatPrice: 173000, fxPeriod: null, fxRates: null, hasHta: false, htaClass: null, predictionYear: "10 年度", usedPatients: 13902 },
+            { decisionId: "DEC-R7-1217", productName: "C2 CryoBalloon システム", variantName: null, reimbursementPrice: 389000, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: null, disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: "123", simCatName: "経皮的カテーテル心筋焼灼術用カテーテル", simCatPrice: 649000, fxPeriod: "2024年7月～2025年6月", fxRates: { USD: 152, GBP: 194, EUR: 163, AUD: 98.7 }, hasHta: false, htaClass: null, predictionYear: "10 年度", usedPatients: 304 },
+            { decisionId: "DEC-R7-1112", productName: "Esprit BTK", variantName: null, reimbursementPrice: 259000, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: "有用性加算（ハ）(1p) 合計1pで5％", disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: 5000, promptAdditionDeadline: "令和9年11月30日", remanufacturingCoefficient: null, simCatCode: "130", simCatName: "心臓手術用カテーテルセット", simCatPrice: 249000, fxPeriod: "2024年8月～2025年7月", fxRates: { USD: 151 }, hasHta: false, htaClass: null, predictionYear: "10 年度", usedPatients: 3277 },
+            { decisionId: "DEC-R7-0917", productName: "ゴア エクスクルーダー胸腹部大動脈", variantName: "TAMBE", reimbursementPrice: 3820000, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: "合計1pで5％（開示度50%未満→係数0.2）", disclosureRate: "50％未満", bonusCoefficient: 0.2, promptAdditionAmount: 18893, promptAdditionDeadline: "令和9年11月30日", remanufacturingCoefficient: null, simCatCode: null, simCatName: null, simCatPrice: null, fxPeriod: "2024年4月～2025年3月", fxRates: { USD: 152 }, hasHta: false, htaClass: null, predictionYear: "初年度", usedPatients: 259 },
+            { decisionId: "DEC-R7-0917", productName: "ゴア バイアバーン VBX", variantName: null, reimbursementPrice: 322000, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: null, disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: "191", simCatName: "末梢血管用ステントグラフト", simCatPrice: 322000, fxPeriod: "2024年4月～2025年3月", fxRates: { USD: 152, GBP: 194, EUR: 164, AUD: 99.9 }, hasHta: false, htaClass: null, predictionYear: "10 年度", usedPatients: 2672 },
+            { decisionId: "DEC-R7-0806", productName: "Conamon PVP キット", variantName: null, reimbursementPrice: 19800, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: null, disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: "079", simCatName: "骨セメント", simCatPrice: 535, fxPeriod: null, fxRates: null, hasHta: false, htaClass: null, predictionYear: "10 年度", usedPatients: 1799 },
+            { decisionId: "DEC-R7-0716", productName: "ゴア TAG 胸部大動脈", variantName: "AC/SB/AE", reimbursementPrice: 3320000, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: "合計3pで15％（開示度50%未満→係数0.2）", disclosureRate: "50％未満", bonusCoefficient: 0.2, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: null, simCatName: null, simCatPrice: null, fxPeriod: "2024年1月～2024年12月", fxRates: { USD: 150, GBP: 192, EUR: 164, AUD: 99.6 }, hasHta: false, htaClass: null, predictionYear: "10 年度", usedPatients: 686 },
+            { decisionId: "DEC-R7-0716", productName: "Propel 鼻腔内ステント", variantName: null, reimbursementPrice: 124000, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: "合計2pで10％（開示度50%未満→係数0.2）", disclosureRate: "50％未満", bonusCoefficient: 0.2, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: null, simCatName: null, simCatPrice: null, fxPeriod: "令和6年2月～令和7年1月", fxRates: { USD: 151, GBP: 192, EUR: 163, AUD: 99.9 }, hasHta: false, htaClass: null, predictionYear: "10 年度", usedPatients: 6011 },
+            { decisionId: "DEC-R7-0716", productName: "CureApp AUD 飲酒量低減治療補助アプリ", variantName: null, reimbursementPrice: 7010, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: null, disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: "227", simCatName: "高血圧症治療補助アプリ", simCatPrice: null, fxPeriod: null, fxRates: null, hasHta: false, htaClass: null, predictionYear: "初年度", usedPatients: 9819 },
+            { decisionId: "DEC-R7-0514", productName: "COOK Hemospray 内視鏡的非吸収性止血材", variantName: null, reimbursementPrice: 2640, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: null, disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: "212", simCatName: "ペプチド由来吸収性局所止血材", simCatPrice: 13200, fxPeriod: "2024年1月～2024年12月", fxRates: { USD: 150, GBP: 192, EUR: 163, AUD: 99.6 }, hasHta: null, htaClass: null, predictionYear: "初年度", usedPatients: 4929 },
+            { decisionId: "DEC-R7-0219", productName: "SelectSecure リード", variantName: null, reimbursementPrice: 78700, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: "合計2pで10％", disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: "113", simCatName: "植込式心臓ペースメーカー用リード", simCatPrice: null, fxPeriod: "2023年12月～2024年11月", fxRates: { USD: 150, GBP: 191, EUR: 163, AUD: 99.2 }, hasHta: null, htaClass: null, predictionYear: "初年度", usedPatients: 6683 },
+            { decisionId: "DEC-R7-0219", productName: "InterStim X 仙骨神経刺激システム", variantName: null, reimbursementPrice: 1060000, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: "合計1pで5％", disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: "184", simCatName: "仙骨神経刺激装置", simCatPrice: null, fxPeriod: "2023年12月～2024年11月", fxRates: { USD: 150, GBP: 190, EUR: 163, AUD: 99.2 }, hasHta: null, htaClass: null, predictionYear: "10 年度", usedPatients: 192 },
+            { decisionId: "DEC-R7-0219", productName: "Baylis RF トランスセプタルワイヤー", variantName: null, reimbursementPrice: 60900, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: null, disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: "177", simCatName: "心房中隔穿刺針", simCatPrice: null, fxPeriod: "2023年10月～2024年9月", fxRates: { USD: 151 }, hasHta: null, htaClass: null, predictionYear: "10 年度", usedPatients: 6769 },
+            { decisionId: "DEC-R7-0219", productName: "Aurora EV ICD MRI デバイス", variantName: null, reimbursementPrice: 3560000, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: "有用性加算（ロ）1p＋（ハ）2p 合計3pで15％ / リード 2pで10％", disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: "117", simCatName: "植込型除細動器", simCatPrice: 650000, fxPeriod: "2023年12月～2024年11月", fxRates: { USD: 150.3, GBP: 190.5, EUR: 163, AUD: 99.2 }, hasHta: false, htaClass: null, predictionYear: "10 年度", usedPatients: 819 },
+            { decisionId: "DEC-R6-1113", productName: "ClotTriever 血栓除去システム", variantName: null, reimbursementPrice: 1050000, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: "合計2pで10％", disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: null, simCatName: null, simCatPrice: null, fxPeriod: "令和5年3月～令和6年2月", fxRates: { USD: 141, GBP: 175, EUR: 152, AUD: 93 }, hasHta: false, htaClass: null, predictionYear: "10 年度", usedPatients: 198 },
+            { decisionId: "DEC-R6-1113", productName: "VENOVO 静脈ステントシステム", variantName: null, reimbursementPrice: 335000, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: "各1p 合計2pで10％", disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: "133", simCatName: "血管内手術用カテーテル", simCatPrice: null, fxPeriod: "令和5年9月～令和6年8月", fxRates: { USD: 149, GBP: 188, EUR: 162, AUD: 97.9 }, hasHta: null, htaClass: null, predictionYear: "2年度", usedPatients: 312 },
+            { decisionId: "DEC-R5-0426", productName: "メドトロニック Percept RC", variantName: null, reimbursementPrice: 2320000, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: "改良加算（ハ）（ヘ）合計2pで10％", disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: "087", simCatName: "植込型脳・脊髄電気刺激装置", simCatPrice: 2130000, fxPeriod: null, fxRates: null, hasHta: null, htaClass: null, predictionYear: "初年度", usedPatients: 403 },
+            { decisionId: "DEC-R5-0118", productName: "エドワーズ サピエン 3", variantName: null, reimbursementPrice: 4720000, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: "改良加算（イ）c. 合計1pで5％", disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: "182", simCatName: "経カテーテル人工生体弁セット", simCatPrice: null, fxPeriod: null, fxRates: null, hasHta: false, htaClass: null, predictionYear: "9年度", usedPatients: 19630 },
+            { decisionId: "DEC-R4-1109", productName: "AcQMap マッピングカテーテル", variantName: null, reimbursementPrice: 423000, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: "有用性加算（イ）a. 合計2pで10％", disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: "114", simCatName: "体外式ペースメーカー用カテーテル電極", simCatPrice: null, fxPeriod: "2021年9月～2022年8月", fxRates: { USD: 117, GBP: 156, EUR: 132, AUD: 85.1 }, hasHta: false, htaClass: null, predictionYear: "10 年度", usedPatients: 3598 },
+            { decisionId: "DEC-R4-1109", productName: "メディカーボ・ヒップネイル", variantName: null, reimbursementPrice: 162000, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: "改良加算（ヘ）b. 合計1pで5％", disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: "073", simCatName: "髄内釘", simCatPrice: 36600, fxPeriod: null, fxRates: null, hasHta: false, htaClass: null, predictionYear: "10 年度", usedPatients: 7700 },
+            { decisionId: "DEC-R4-1005", productName: "Niti-S EUS-BD 用システム", variantName: null, reimbursementPrice: 290000, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: "有用性加算（イ）合計1pで5％", disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: null, simCatCode: "157", simCatName: "消化管用ステントセット", simCatPrice: 270000, fxPeriod: null, fxRates: null, hasHta: false, htaClass: null, predictionYear: "10 年度", usedPatients: null },
+            { decisionId: "DEC-R4-0914", productName: "再製造心腔内超音波カテーテルⅤ", variantName: null, reimbursementPrice: 209000, isMedicalTechEvaluation: false, isChallenge: false, bonusPointsDetail: null, disclosureRate: null, bonusCoefficient: null, promptAdditionAmount: null, promptAdditionDeadline: null, remanufacturingCoefficient: 0.7, simCatCode: "168", simCatName: "心腔内超音波プローブ", simCatPrice: 299000, fxPeriod: "令和3年6月～令和4年5月", fxRates: { USD: 112 }, hasHta: false, htaClass: null, predictionYear: "10 年度", usedPatients: 6356 },
+        ];
 
+        // RECORDS に正規化詳細フィールドを統合
         RECORDS.forEach(item => {
-            const fap = extractFapInfo(item);
-            item.foreignPriceRatio = fap.display;
-            item.fapAvgPrice = fap.avgDisplay;
-            item.fapCountryPrices = fap.countryPrices;
+            const normName = String(item.name || "").replace(/\s+/g, "").toLowerCase();
+            const meta = NORMALIZED_META.find(m =>
+                m.decisionId === item.decisionId &&
+                (normName.includes(m.productName.replace(/\s+/g, "").toLowerCase()) ||
+                 m.productName.replace(/\s+/g, "").toLowerCase().includes(normName))
+            );
+            item.isMedicalTechEvaluation = meta?.isMedicalTechEvaluation ?? (String(item.notes || "").includes("医療技術評価分科会") || String(item.notes || "").includes("医科技術評価分科会"));
+            item.isChallenge = meta?.isChallenge ?? Boolean(item.isChallenge);
+            item.bonusPointsDetail = meta?.bonusPointsDetail ?? "―";
+            item.disclosureRate = meta?.disclosureRate ?? "―";
+            item.bonusCoefficient = meta?.bonusCoefficient ?? null;
+            item.promptAdditionAmount = meta?.promptAdditionAmount ?? null;
+            item.promptAdditionDeadline = meta?.promptAdditionDeadline ?? null;
+            item.remanufacturingCoefficient = meta?.remanufacturingCoefficient ?? (item.category?.startsWith("R") ? 0.7 : null);
+            item.simCatLabel = meta?.simCatCode
+                ? `${meta.simCatCode} ${meta.simCatName || ""}${meta.simCatPrice ? ` (${meta.simCatPrice.toLocaleString()}円)` : ""}`.trim()
+                : "―";
+            item.fxPeriod = meta?.fxPeriod ?? "―";
+            item.fxRates = meta?.fxRates
+                ? Object.entries(meta.fxRates).map(([k, v]) => `${k}=${v}円`).join(" / ")
+                : "―";
+            item.fxInfo = item.fxPeriod !== "―" ? `${item.fxPeriod} (${item.fxRates})` : "―";
+            item.hasHta = meta?.hasHta ?? (item.hta && item.hta !== "非該当" && item.hta !== "対象外");
+            item.htaLabel = meta?.htaClass || item.hta || "―";
+            item.predictionYear = meta?.predictionYear ?? "―";
+            item.usedPatients = meta?.usedPatients ?? null;
+            item.mtaLabel = item.isMedicalTechEvaluation ? "あり" : "―";
+            item.challengeLabel = item.isChallenge ? "あり" : "―";
+            const fapInfo = extractFapInfo(item);
+            item.foreignPriceRatio = fapInfo.display;
+            if ((!item.fapAvgPrice || item.fapAvgPrice === "―") && fapInfo.avgDisplay !== "―") {
+                item.fapAvgPrice = fapInfo.avgDisplay;
+            }
         });
+
+        // 1製品名（規格）＝1行＝1償還価格 に展開する正規化処理
+        (function expandToOneProductPerRow() {
+            // 算定単位サフィックス（例: 59円/歯 → 59円、2,026円/顎 → 2,026円）を価格欄から除去
+            const stripPriceUnitSuffix = (val) =>
+                String(val ?? "").replace(/(円)\s*\/\s*(?:歯|顎)(?=\s|$|[（(])/g, "$1").trim();
+
+            const expanded = [];
+            RECORDS.forEach(item => {
+                item = {
+                    ...item,
+                    price: stripPriceUnitSuffix(item.price),
+                    hopePrice: stripPriceUnitSuffix(item.hopePrice),
+                };
+
+                // パターン1: name に「（A/B）」があり、price に「 / 」が複数ある場合
+                const parenMatch = String(item.name || "").match(/^(.+?)[（(]([^）)]+\/[^）)]+)[）)](.*)$/);
+                // 「 / 」（前後スペースあり）のみを複数価格の区切りとし、/g・/mL・/cm2 等の単位スラッシュは分割しない
+                const splitMultiPrice = (val) => String(val || "").split(/\s+\/\s+/).map(s => s.trim()).filter(Boolean);
+                const priceParts = splitMultiPrice(item.price);
+                const hopeParts = splitMultiPrice(item.hopePrice);
+
+                if (parenMatch) {
+                    const baseName = parenMatch[1].trim();
+                    const variants = parenMatch[2].split("/").map(s => s.trim()).filter(Boolean);
+                    const suffix = parenMatch[3] || "";
+
+                    variants.forEach((v, idx) => {
+                        const unitPrice = priceParts.length === variants.length
+                            ? priceParts[idx]
+                            : (priceParts[0] || item.price);
+                        const unitHope = hopeParts.length === variants.length
+                            ? hopeParts[idx]
+                            : (hopeParts[0] || item.hopePrice);
+                        expanded.push({
+                            ...item,
+                            id: `${item.id}-V${idx + 1}`,
+                            parentSaleName: baseName,
+                            variantName: v,
+                            name: `${baseName}（${v}）${suffix}`,
+                            price: unitPrice,
+                            hopePrice: unitHope,
+                        });
+                    });
+                    return;
+                }
+                // パターン3: name に「 / 」はないが、price に「 / 」が複数ある場合（例: サージセル（在宅追加）、ゴア VIATORR 等）
+                if (priceParts.length > 1) {
+                    priceParts.forEach((p, idx) => {
+                        const unitHope = hopeParts.length === priceParts.length
+                            ? hopeParts[idx]
+                            : (hopeParts[0] || item.hopePrice);
+                        expanded.push({
+                            ...item,
+                            id: `${item.id}-V${idx + 1}`,
+                            parentSaleName: item.name,
+                            variantName: `規格${idx + 1}`,
+                            name: `${item.name}（規格${idx + 1}）`,
+                            price: p,
+                            hopePrice: unitHope,
+                        });
+                    });
+                    return;
+                }
+
+                // パターン4: 単一製品・単一価格（または技術料評価）
+                expanded.push({
+                    ...item,
+                    parentSaleName: item.name,
+                });
+            });
+
+            RECORDS.length = 0;
+            RECORDS.push(...expanded);
+        })();
 
         const COLUMNS = [
             { key: "category", label: "決定区分", visible: true },
@@ -625,12 +787,23 @@
             { key: "foreignPriceRatio", label: "FAP比", visible: true },
             { key: "fapAvgPrice", label: "FAP平均価格", visible: true },
             { key: "fapCountryPrices", label: "FAP各国価格", visible: false },
+            { key: "fxInfo", label: "為替レート・期間", visible: false },
             { key: "bonus", label: "加算有無・内容", visible: true },
+            { key: "bonusPointsDetail", label: "加算定量化内訳", visible: false },
+            { key: "disclosureRate", label: "開示度", visible: false },
+            { key: "bonusCoefficient", label: "加算係数", visible: false },
+            { key: "promptAdditionAmount", label: "迅速加算額", visible: false },
+            { key: "remanufacturingCoefficient", label: "再製造係数", visible: false },
+            { key: "simCatLabel", label: "類似機能区分", visible: false },
+            { key: "mtaLabel", label: "医科技評", visible: false },
+            { key: "challengeLabel", label: "チャレンジ申請", visible: false },
+            { key: "htaLabel", label: "HTA区分", visible: false },
+            { key: "predictionYear", label: "予測年度", visible: false },
+            { key: "usedPatients", label: "使用患者数", visible: false },
             { key: "listingDate", label: "収載予定日", visible: false },
             { key: "marketDecided", label: "市場規模(決定)", visible: false },
             { key: "marketHope", label: "市場規模(希望)", visible: false },
             { key: "patients", label: "推定患者数", visible: false },
-            { key: "hta", label: "費用対効果評価", visible: false },
             { key: "techFee", label: "関連/準用技術料", visible: false },
         ];
 
@@ -666,6 +839,13 @@
                 .replace(/"/g, "&quot;");
         }
 
+        function getPdfUrlWithPage(item) {
+            const dec = DECISIONS[item?.decisionId];
+            if (!dec || !dec.url) return "";
+            const m = String(item.pages || "").match(/(\d+)/);
+            return m ? `${dec.url}#page=${m[1]}` : dec.url;
+        }
+
         function getCategoryBadgeClass(cat) {
             if (cat.startsWith("C1")) return "bg-blue-50 text-blue-700 border-blue-200";
             if (cat.startsWith("C2")) return "bg-indigo-50 text-indigo-700 border-indigo-200";
@@ -675,12 +855,27 @@
             return "bg-slate-50 text-slate-700 border-slate-200";
         }
 
+        function getMethodBadge(method) {
+            const m = String(method || "");
+            if (m.includes("類似機能区分")) {
+                return { label: "類似機能区分", cls: "bg-sky-50 text-sky-700 border-sky-200" };
+            }
+            if (m.includes("原価計算")) {
+                return { label: "原価計算", cls: "bg-teal-50 text-teal-700 border-teal-200" };
+            }
+            if (m.includes("技術料")) {
+                return { label: "技術料のみ", cls: "bg-violet-50 text-violet-700 border-violet-200" };
+            }
+            return { label: m || "―", cls: "bg-slate-50 text-slate-600 border-slate-200" };
+        }
+
         function matchMethod(item, selected) {
             if (selected.size === 0) return true;
+            const m = String(item.method || "");
             for (const opt of selected) {
-                if (opt === "原価計算方式" && item.method.includes("原価計算")) return true;
-                if (opt === "類似機能区分" && item.method.includes("類似機能区分")) return true;
-                if (opt === "技術料のみ" && item.method.includes("技術料")) return true;
+                if (opt === "原価計算方式" && m.includes("原価計算")) return true;
+                if (opt === "類似機能区分" && m.includes("類似機能区分")) return true;
+                if (opt === "技術料のみ" && m.includes("技術料")) return true;
             }
             return false;
         }
@@ -902,6 +1097,10 @@
                     switch (col.key) {
                         case "category":
                             return `<td class="px-3.5 py-3 whitespace-nowrap"><span class="inline-flex px-2 py-0.5 rounded-md border text-[11px] font-medium ${getCategoryBadgeClass(item.category)}">${escapeHtml(item.category)}</span></td>`;
+                        case "method": {
+                            const mb = getMethodBadge(item.method);
+                            return `<td class="px-3.5 py-3 whitespace-nowrap"><span class="inline-flex px-2 py-0.5 rounded-md border text-[11px] font-medium ${mb.cls}">${escapeHtml(mb.label)}</span></td>`;
+                        }
                         case "name":
                             const pdfHref = getPdfUrlWithPage(item);
                             return `<td class="px-3.5 py-2.5 min-w-[240px]">
@@ -928,15 +1127,19 @@
                             return `<td class="px-3.5 py-3 whitespace-nowrap tabular-nums ${item.fapAvgPrice === "―" ? "text-slate-400" : "font-medium text-slate-700"}">${escapeHtml(item.fapAvgPrice || "―")}</td>`;
                         case "fapCountryPrices":
                             return `<td class="px-3.5 py-3 min-w-[220px] text-slate-600">${escapeHtml(item.fapCountryPrices || "―")}</td>`;
+                        case "usedPatients":
+                            return `<td class="px-3.5 py-3 whitespace-nowrap tabular-nums">${item.usedPatients != null ? `${item.usedPatients.toLocaleString()}人` : "―"}</td>`;
+                        case "promptAdditionAmount":
+                            return `<td class="px-3.5 py-3 whitespace-nowrap tabular-nums">${item.promptAdditionAmount != null ? `+${item.promptAdditionAmount.toLocaleString()}円` : "―"}</td>`;
                         default:
-                            return `<td class="px-3.5 py-3 whitespace-nowrap text-slate-700">${escapeHtml(item[col.key] || "―")}</td>`;
+                            return `<td class="px-3.5 py-3 whitespace-nowrap text-slate-600">${escapeHtml(item[col.key] ?? "―")}</td>`;
                     }
                 }).join("");
-                return `<tr data-id="${item.id}" class="hover:bg-blue-50/40 cursor-pointer transition">${cells}</tr>`;
+                return `<tr data-row-id="${escapeHtml(item.id)}" class="hover:bg-blue-50/40 cursor-pointer transition">${cells}</tr>`;
             }).join("");
 
-            tbody.querySelectorAll("tr[data-id]").forEach(tr => {
-                tr.addEventListener("click", () => openModal(tr.dataset.id));
+            tbody.querySelectorAll("tr[data-row-id]").forEach(tr => {
+                tr.addEventListener("click", () => openModal(tr.dataset.rowId));
             });
         }
 
@@ -984,6 +1187,25 @@
                     <div><span class="font-semibold text-slate-700">関連・準用技術料：</span><span class="text-slate-600">${escapeHtml(item.techFee)}</span></div>
                     <div><span class="font-semibold text-slate-700">特記事項：</span><span class="text-slate-600">${escapeHtml(item.notes)}</span></div>
                 </div>
+                <div class="space-y-2 border-t border-slate-100 pt-3">
+                    <div class="text-[11px] font-semibold text-slate-800">詳細評価・算定根拠・為替・市場情報（正規化データ）</div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-100"><span class="text-slate-400 block text-[10px]">医科技評分科会</span><span class="font-medium">${escapeHtml(item.mtaLabel)}</span></div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-100"><span class="text-slate-400 block text-[10px]">チャレンジ申請</span><span class="font-medium">${escapeHtml(item.challengeLabel)}</span></div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-100"><span class="text-slate-400 block text-[10px]">開示度 / 加算係数</span><span class="font-medium">${escapeHtml(item.disclosureRate)} / ${item.bonusCoefficient ?? "―"}</span></div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-100"><span class="text-slate-400 block text-[10px]">再製造係数</span><span class="font-medium">${item.remanufacturingCoefficient ?? "―"}</span></div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-100"><span class="text-slate-400 block text-[10px]">迅速加算上乗せ</span><span class="font-medium">${item.promptAdditionAmount != null ? `+${item.promptAdditionAmount.toLocaleString()}円` : "―"}</span></div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-100"><span class="text-slate-400 block text-[10px]">HTA区分</span><span class="font-medium">${escapeHtml(item.htaLabel)}</span></div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-100"><span class="text-slate-400 block text-[10px]">予測年度</span><span class="font-medium">${escapeHtml(item.predictionYear)}</span></div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-100"><span class="text-slate-400 block text-[10px]">使用患者数</span><span class="font-medium">${item.usedPatients != null ? `${item.usedPatients.toLocaleString()}人` : "―"}</span></div>
+                    </div>
+                    <div class="text-[11px] space-y-1 pt-1">
+                        <div><span class="font-semibold text-slate-700">加算定量化内訳：</span><span class="text-slate-600">${escapeHtml(item.bonusPointsDetail)}</span></div>
+                        <div><span class="font-semibold text-slate-700">類似機能区分：</span><span class="text-slate-600">${escapeHtml(item.simCatLabel)}</span></div>
+                        <div><span class="font-semibold text-slate-700">為替レート・期間：</span><span class="text-slate-600">${escapeHtml(item.fxInfo)}</span></div>
+                        <div><span class="font-semibold text-slate-700">FAP各国価格：</span><span class="text-slate-600">${escapeHtml(item.fapCountryPrices)}</span></div>
+                    </div>
+                </div>
                 ${dec ? `
                 <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
                     <span class="text-slate-500">出典：${escapeHtml(dec.title)}（${escapeHtml(item.pages)}）</span>
@@ -1030,22 +1252,41 @@
             const maxEl = document.getElementById("rangeMax");
             minEl.addEventListener("input", () => {
                 let v = Number(minEl.value);
-                if (v > state.maxMonthIdx) { v = state.maxMonthIdx; minEl.value = v; }
+                if (v > state.maxMonthIdx) {
+                    v = state.maxMonthIdx;
+                    minEl.value = v;
+                }
                 state.minMonthIdx = v;
                 updateSliderUI();
                 renderTable();
             });
             maxEl.addEventListener("input", () => {
                 let v = Number(maxEl.value);
-                if (v < state.minMonthIdx) { v = state.minMonthIdx; maxEl.value = v; }
+                if (v < state.minMonthIdx) {
+                    v = state.minMonthIdx;
+                    maxEl.value = v;
+                }
                 state.maxMonthIdx = v;
                 updateSliderUI();
                 renderTable();
             });
 
-            document.getElementById("searchInput").addEventListener("input", (e) => {
+            const searchInputEl = document.getElementById("searchInput");
+            const clearSearchBtn = document.getElementById("clearSearchBtn");
+            const syncClearSearchBtn = () => {
+                clearSearchBtn.classList.toggle("hidden", !searchInputEl.value);
+            };
+            searchInputEl.addEventListener("input", (e) => {
                 state.search = e.target.value;
+                syncClearSearchBtn();
                 renderTable();
+            });
+            clearSearchBtn.addEventListener("click", () => {
+                state.search = "";
+                searchInputEl.value = "";
+                syncClearSearchBtn();
+                renderTable();
+                searchInputEl.focus();
             });
 
             document.querySelectorAll("button[data-clear]").forEach(btn => {
@@ -1067,7 +1308,8 @@
                 state.bonuses.clear();
                 state.hopeBonuses.clear();
                 state.search = "";
-                document.getElementById("searchInput").value = "";
+                searchInputEl.value = "";
+                syncClearSearchBtn();
                 initDateSlider();
                 renderFilterChips("filterCategory", CATEGORY_OPTIONS, state.categories);
                 renderFilterChips("filterMethod", METHOD_OPTIONS, state.methods);
